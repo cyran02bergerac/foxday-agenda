@@ -2182,6 +2182,74 @@
         margin-top: 0.6rem;
       }
       .sync-footer-note { font-size: 0.76rem; color: var(--muted); }
+
+      /* Explorateur de dossiers (#d:chemin/sous-dossier) */
+      .inline-folder {
+        background: rgba(124, 58, 237, 0.12); color: #7c3aed; border-radius: 5px;
+        padding: 0 4px; font-weight: 600;
+      }
+      [data-theme="dark"] .inline-folder { background: rgba(167, 139, 250, 0.16); color: #c4b5fd; }
+      .folder-badge {
+        display: inline-flex; align-items: center; gap: 0.25rem;
+        padding: 0.12rem 0.5rem; border-radius: 999px; font-size: 0.74rem; font-weight: 600;
+        background: rgba(124, 58, 237, 0.1); color: #6d28d9; border: 1px solid rgba(124, 58, 237, 0.25);
+        cursor: pointer; transition: background 0.15s, border-color 0.15s;
+      }
+      .folder-badge:hover, .folder-badge.active { background: #7c3aed; color: #ffffff; border-color: #7c3aed; }
+      [data-theme="dark"] .folder-badge { background: rgba(167, 139, 250, 0.15); color: #c4b5fd; border-color: rgba(167, 139, 250, 0.3); }
+      [data-theme="dark"] .folder-badge:hover, [data-theme="dark"] .folder-badge.active { background: #7c3aed; color: #ffffff; border-color: #7c3aed; }
+      .tag-suggestion-name.folder { color: #7c3aed; }
+      [data-theme="dark"] .tag-suggestion-name.folder { color: #c4b5fd; }
+
+      .notes-explorer-layout {
+        display: grid; grid-template-columns: 220px minmax(0, 1fr); gap: 0.9rem; align-items: start;
+      }
+      .notes-explorer-layout.folders-hidden { grid-template-columns: minmax(0, 1fr); }
+      .notes-explorer-layout.folders-hidden .folder-sidebar { display: none; }
+      @media (max-width: 820px) {
+        .notes-explorer-layout { grid-template-columns: minmax(0, 1fr); }
+      }
+      .folder-sidebar {
+        border: 1px solid var(--border); border-radius: 12px; background: var(--surface-subtle);
+        padding: 0.65rem 0.55rem; max-height: 70vh; overflow-y: auto;
+      }
+      .folder-sidebar-head {
+        display: flex; align-items: center; justify-content: space-between; gap: 0.4rem;
+        padding: 0 0.3rem 0.45rem; margin-bottom: 0.35rem; border-bottom: 1px solid var(--border);
+        font-size: 0.8rem; font-weight: 700; color: var(--text);
+      }
+      .folder-sidebar-head button {
+        padding: 0.15rem 0.48rem; font-size: 0.78rem; border-radius: 6px;
+      }
+      .folder-tree { display: flex; flex-direction: column; gap: 0.12rem; }
+      .folder-row {
+        display: flex; align-items: center; gap: 0.25rem; width: 100%;
+        padding: 0.32rem 0.4rem; border-radius: 8px; border: 1px solid transparent;
+        background: transparent; color: var(--text); font-size: 0.82rem; font-weight: 500;
+        cursor: pointer; text-align: left; transition: background 0.12s, border-color 0.12s;
+      }
+      .folder-row:hover { background: var(--surface-hover); }
+      .folder-row.active {
+        background: rgba(124, 58, 237, 0.13); color: #6d28d9; font-weight: 700;
+        border-color: rgba(124, 58, 237, 0.3);
+      }
+      [data-theme="dark"] .folder-row.active { background: rgba(167, 139, 250, 0.18); color: #ddd6fe; border-color: rgba(167, 139, 250, 0.35); }
+      .folder-row.drag-over {
+        background: var(--accent-soft); border-color: var(--accent); outline: 1px dashed var(--accent);
+      }
+      .folder-toggle {
+        width: 16px; height: 16px; display: inline-flex; align-items: center; justify-content: center;
+        font-size: 0.7rem; color: var(--muted); flex-shrink: 0; border-radius: 4px;
+      }
+      .folder-toggle:hover { background: var(--border); color: var(--text); }
+      .folder-toggle.empty { visibility: hidden; }
+      .folder-name { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+      .folder-count { font-size: 0.72rem; color: var(--muted); font-weight: 600; flex-shrink: 0; }
+      .folder-hint {
+        margin: 0.55rem 0.25rem 0.1rem; font-size: 0.72rem; color: var(--muted); line-height: 1.4;
+      }
+      .note-card[draggable="true"] { cursor: grab; }
+      .note-card.is-dragging { opacity: 0.45; }
     </style>
 </head>
 <body>
@@ -2279,6 +2347,7 @@
       <div class="day-panel-header">
         <h2 class="day-panel-title" id="selected-day-title"></h2>
         <div class="panel-actions">
+          <button type="button" class="btn-secondary" id="toggle-folders-btn" title="Afficher / masquer l'explorateur de dossiers (#d:chemin)">📁 Dossiers</button>
           <button type="button" id="add-for-day-btn">+ Note</button>
         </div>
       </div>
@@ -2297,7 +2366,17 @@
       </div>
       <div class="search-meta" id="search-meta"></div>
       <div id="tags-bar"></div>
-      <main id="notes-list"></main>
+      <div class="notes-explorer-layout" id="notes-explorer-layout">
+        <aside class="folder-sidebar" id="folder-sidebar" aria-label="Explorateur de dossiers">
+          <div class="folder-sidebar-head">
+            <span>📁 Dossiers</span>
+            <button type="button" class="btn-secondary" id="new-folder-btn" title="Créer un dossier (ex. pro/clientA)">+ Nouveau</button>
+          </div>
+          <div class="folder-tree" id="folder-tree"></div>
+          <p class="folder-hint">Tape <code>#d:pro/client</code> dans une note ou glisse-dépose une note sur un dossier.</p>
+        </aside>
+        <main id="notes-list"></main>
+      </div>
     </section>
       <!-- Colonne droite : Suivi des demandes (tableau) -->
       <section class="panel" id="suivi-panel" hidden>
@@ -2777,6 +2856,10 @@
     const tagAutocomplete = document.getElementById('tag-autocomplete');
     const tagsBar = document.getElementById('tags-bar');
     const notesList = document.getElementById('notes-list');
+    const notesExplorerLayout = document.getElementById('notes-explorer-layout');
+    const folderTreeEl = document.getElementById('folder-tree');
+    const toggleFoldersBtn = document.getElementById('toggle-folders-btn');
+    const newFolderBtn = document.getElementById('new-folder-btn');
     const notesSearch = document.getElementById('notes-search');
     const clearSearchBtn = document.getElementById('clear-search-btn');
     const tagSelect = document.getElementById('tag-select');
@@ -2935,11 +3018,225 @@
     let notes = JSON.parse(localStorage.getItem('mes_notes') || '[]').map(normalizeNote);
 
     function extractTags(text) {
-      const matches = text.match(/(?:^|\s)(#[\p{L}\p{N}_-]+)/gu);
+      const matches = text.match(/(?:^|\s)(#[\p{L}\p{N}_-]+)(?!:)/gu);
       if (!matches) return [];
       const cleaned = matches.map(t => t.trim().toLowerCase());
       return [...new Set(cleaned)];
     }
+
+    // Dossiers : #d:pro/clientA (arborescence façon Explorateur Windows, séparée des #tags)
+    let activeFolderFilter = null; // null = toutes, '__none__' = sans dossier, ou chemin normalisé ex. 'pro/clienta'
+    let foldersPanelOpen = localStorage.getItem('foxday_folders_open') !== '0';
+    let collapsedFolders = new Set(JSON.parse(localStorage.getItem('foxday_folders_collapsed') || '[]'));
+    let customFolders = JSON.parse(localStorage.getItem('foxday_custom_folders') || '[]');
+    if (!Array.isArray(customFolders)) customFolders = [];
+
+    function normalizeFolderPath(raw) {
+      return String(raw || '')
+        .replace(/^#d:/i, '')
+        .split('/')
+        .map(s => s.trim())
+        .filter(Boolean)
+        .join('/');
+    }
+    function folderKey(path) { return normalizeFolderPath(path).toLowerCase(); }
+    function extractFolders(text) {
+      const matches = String(text || '').match(/(?:^|\s)#d:([\p{L}\p{N}_-]+(?:\/[\p{L}\p{N}_-]+)*)/gu);
+      if (!matches) return [];
+      const seen = new Map();
+      matches.forEach(m => {
+        const clean = normalizeFolderPath(m.trim());
+        if (!clean) return;
+        const k = clean.toLowerCase();
+        if (!seen.has(k)) seen.set(k, clean);
+      });
+      return [...seen.values()];
+    }
+    function getKnownFolders() {
+      const counts = new Map();
+      const register = (path, inc) => {
+        const parts = normalizeFolderPath(path).split('/').filter(Boolean);
+        for (let i = 1; i <= parts.length; i++) {
+          const sub = parts.slice(0, i).join('/');
+          const k = sub.toLowerCase();
+          const cur = counts.get(k);
+          counts.set(k, { label: cur ? cur.label : sub, count: (cur ? cur.count : 0) + inc });
+        }
+      };
+      customFolders.forEach(p => register(p, 0));
+      notes.forEach(note => {
+        const seenInNote = new Set();
+        extractFolders(note.text).forEach(path => {
+          const parts = path.split('/');
+          for (let i = 1; i <= parts.length; i++) {
+            const sub = parts.slice(0, i).join('/');
+            const k = sub.toLowerCase();
+            if (seenInNote.has(k)) continue;
+            seenInNote.add(k);
+            const cur = counts.get(k);
+            counts.set(k, { label: cur ? cur.label : sub, count: (cur ? cur.count : 0) + 1 });
+          }
+        });
+      });
+      return [...counts.values()]
+        .sort((a, b) => a.label.localeCompare(b.label, 'fr'))
+        .map(x => [`#d:${x.label}`, x.count]);
+    }
+    function noteInFolder(note, filterKey) {
+      if (!filterKey) return true;
+      const folders = extractFolders(note.text).map(folderKey);
+      if (filterKey === '__none__') return folders.length === 0;
+      return folders.some(f => f === filterKey || f.startsWith(filterKey + '/'));
+    }
+    function moveNoteToFolder(noteId, targetPath) {
+      const note = notes.find(n => String(n.id) === String(noteId));
+      if (!note) return;
+      // Retire les anciens #d:... de la note puis ajoute le nouveau (sauf si '__none__')
+      let text = String(note.text || '').replace(/(^|\s)#d:[\p{L}\p{N}_-]+(?:\/[\p{L}\p{N}_-]+)*/gu, '$1').replace(/[ \t]{2,}/g, ' ').replace(/^\s+/, '');
+      const clean = targetPath && targetPath !== '__none__' ? normalizeFolderPath(targetPath) : '';
+      if (clean) text = (text.trim() ? text.trimEnd() + ' ' : '') + '#d:' + clean;
+      note.text = text;
+      note.tags = extractTags(text);
+      note.assignees = extractPersons(text);
+      note.updatedAt = new Date().toLocaleString('fr-FR', { dateStyle: 'short', timeStyle: 'short' });
+      saveNotes();
+      showToast(clean ? `📁 Déplacée dans ${clean}` : '📥 Retirée des dossiers');
+    }
+    function renderFolderTree(scopeNotes) {
+      notesExplorerLayout.classList.toggle('folders-hidden', !foldersPanelOpen);
+      toggleFoldersBtn.classList.toggle('active', foldersPanelOpen);
+      if (!foldersPanelOpen) return;
+
+      const root = { children: new Map(), notesSet: new Set() };
+      const ensurePath = (path) => {
+        const parts = normalizeFolderPath(path).split('/').filter(Boolean);
+        let node = root;
+        let acc = '';
+        for (const seg of parts) {
+          acc = acc ? acc + '/' + seg : seg;
+          const k = seg.toLowerCase();
+          if (!node.children.has(k)) {
+            node.children.set(k, { name: seg, path: acc, key: acc.toLowerCase(), children: new Map(), notesSet: new Set() });
+          }
+          node = node.children.get(k);
+        }
+        return node;
+      };
+      customFolders.forEach(p => ensurePath(p));
+      let noFolderCount = 0;
+      scopeNotes.forEach(note => {
+        const fs = extractFolders(note.text);
+        if (fs.length === 0) { noFolderCount++; return; }
+        fs.forEach(p => {
+          const parts = p.split('/').filter(Boolean);
+          let node = root;
+          let acc = '';
+          for (const seg of parts) {
+            acc = acc ? acc + '/' + seg : seg;
+            const k = seg.toLowerCase();
+            if (!node.children.has(k)) {
+              node.children.set(k, { name: seg, path: acc, key: acc.toLowerCase(), children: new Map(), notesSet: new Set() });
+            }
+            node = node.children.get(k);
+            node.notesSet.add(note.id);
+          }
+        });
+      });
+
+      const rows = [];
+      rows.push(`
+        <button type="button" class="folder-row ${activeFolderFilter === null ? 'active' : ''}" data-folder-key="" data-folder-path="">
+          <span class="folder-toggle empty">▸</span>
+          <span>🗂</span>
+          <span class="folder-name">Toutes les notes</span>
+          <span class="folder-count">${scopeNotes.length}</span>
+        </button>
+      `);
+      rows.push(`
+        <button type="button" class="folder-row ${activeFolderFilter === '__none__' ? 'active' : ''}" data-folder-key="__none__" data-folder-path="__none__">
+          <span class="folder-toggle empty">▸</span>
+          <span>📥</span>
+          <span class="folder-name">Sans dossier</span>
+          <span class="folder-count">${noFolderCount}</span>
+        </button>
+      `);
+
+      function walk(node, depth) {
+        const sorted = [...node.children.values()].sort((a, b) => a.name.localeCompare(b.name, 'fr'));
+        for (const child of sorted) {
+          const hasKids = child.children.size > 0;
+          const isCollapsed = collapsedFolders.has(child.key);
+          const isActive = activeFolderFilter === child.key;
+          const pad = 0.4 + depth * 0.85;
+          rows.push(`
+            <button type="button" class="folder-row ${isActive ? 'active' : ''}" style="padding-left:${pad}rem" data-folder-key="${escapeHTML(child.key)}" data-folder-path="${escapeHTML(child.path)}" title="#d:${escapeHTML(child.path)}">
+              <span class="folder-toggle ${hasKids ? '' : 'empty'}" data-toggle-key="${escapeHTML(child.key)}">${isCollapsed ? '▸' : '▾'}</span>
+              <span>${isActive || (hasKids && !isCollapsed) ? '📂' : '📁'}</span>
+              <span class="folder-name">${escapeHTML(child.name)}</span>
+              <span class="folder-count">${child.notesSet.size}</span>
+            </button>
+          `);
+          if (hasKids && !isCollapsed) walk(child, depth + 1);
+        }
+      }
+      walk(root, 0);
+      folderTreeEl.innerHTML = rows.join('');
+
+      folderTreeEl.querySelectorAll('.folder-row').forEach(btn => {
+        btn.addEventListener('click', (e) => {
+          const tog = e.target.closest('.folder-toggle[data-toggle-key]');
+          if (tog && !tog.classList.contains('empty')) {
+            e.stopPropagation();
+            const k = tog.dataset.toggleKey;
+            if (collapsedFolders.has(k)) collapsedFolders.delete(k);
+            else collapsedFolders.add(k);
+            localStorage.setItem('foxday_folders_collapsed', JSON.stringify([...collapsedFolders]));
+            renderFolderTree(scopeNotes);
+            return;
+          }
+          const fk = btn.dataset.folderKey || null;
+          activeFolderFilter = (fk && activeFolderFilter === fk) ? null : fk;
+          renderDayNotesSection();
+        });
+        btn.addEventListener('dragover', (e) => {
+          if (!e.dataTransfer.types.includes('text/foxday-note-id')) return;
+          e.preventDefault();
+          e.dataTransfer.dropEffect = 'move';
+          btn.classList.add('drag-over');
+        });
+        btn.addEventListener('dragleave', () => btn.classList.remove('drag-over'));
+        btn.addEventListener('drop', (e) => {
+          btn.classList.remove('drag-over');
+          const noteId = e.dataTransfer.getData('text/foxday-note-id');
+          if (!noteId) return;
+          e.preventDefault();
+          const target = btn.dataset.folderPath;
+          if (!target) return; // drop sur "Toutes les notes" ignoré
+          moveNoteToFolder(noteId, target);
+        });
+      });
+    }
+    toggleFoldersBtn.addEventListener('click', () => {
+      foldersPanelOpen = !foldersPanelOpen;
+      localStorage.setItem('foxday_folders_open', foldersPanelOpen ? '1' : '0');
+      renderDayNotesSection();
+    });
+    newFolderBtn.addEventListener('click', () => {
+      const def = activeFolderFilter && activeFolderFilter !== '__none__' ? activeFolderFilter + '/' : '';
+      const raw = prompt('Nom du dossier (utilise / pour un sous-dossier, ex. pro/clientA) :', def);
+      if (!raw) return;
+      const clean = normalizeFolderPath(raw).replace(/[^\p{L}\p{N}_\/-]/gu, '-');
+      if (!clean) { showToast('Nom de dossier invalide.'); return; }
+      if (!customFolders.some(f => f.toLowerCase() === clean.toLowerCase())) {
+        customFolders.push(clean);
+        localStorage.setItem('foxday_custom_folders', JSON.stringify(customFolders));
+      }
+      activeFolderFilter = clean.toLowerCase();
+      foldersPanelOpen = true;
+      localStorage.setItem('foxday_folders_open', '1');
+      renderDayNotesSection();
+      showToast(`📁 Dossier "${clean}" prêt — glisse des notes dessus ou clique sur + Note`);
+    });
 
     // Personnes : §Martin, §moi, ... (jeton sans espace ; adresses e-mail jamais concernées)
       function extractPersons(text) {
@@ -3171,7 +3468,7 @@
       const lastNb = lastBlockBefore(caretRange);
       if (lastNb) { try { beforeRange.setStartAfter(lastNb); } catch (_) { /* ignoré */ } }
       const before = beforeRange.toString().replace(/\u00a0/g, ' ');
-      const match = before.match(/(?:^|[\s\u200B])([#§][-_\p{L}\p{N}]*)$/u);
+      const match = before.match(/(?:^|[\s\u200B])(#d:[\p{L}\p{N}_\/-]*|[#§][-_\p{L}\p{N}]*)$/u);
       if (!match) return null;
       return { prefix: match[1].toLowerCase(), length: match[1].length };
     }
@@ -3190,7 +3487,7 @@
       const lastNb2 = lastBlockBefore(caret);
       if (lastNb2) { try { allBefore.setStartAfter(lastNb2); } catch (_) { /* ignoré */ } }
       const beforeText = allBefore.toString().replace(/\u00a0/g, ' ');
-      const match = beforeText.match(/(?:^|[\s\u200B])([#§][-_\p{L}\p{N}]*)$/u);
+      const match = beforeText.match(/(?:^|[\s\u200B])(#d:[\p{L}\p{N}_\/-]*|[#§][-_\p{L}\p{N}]*)$/u);
       if (!match) return false;
       const charsToDelete = match[1].length;
 
@@ -3264,16 +3561,17 @@
       const ctx = getCaretTagContext();
       if (!ctx) { closeTagAutocomplete(); return; }
       currentTagPrefix = ctx;
-      const query = ctx.prefix.slice(1);
+      const isFolder = ctx.prefix.startsWith('#d:');
       const isPerson = ctx.prefix.startsWith('§');
-        const source = isPerson ? getKnownPersons() : getKnownTags();
-        const matches = source.filter(([tag]) => tag.toLowerCase().slice(1).startsWith(query)).slice(0, 8);
+      const query = isFolder ? ctx.prefix.slice(3) : ctx.prefix.slice(1);
+      const source = isFolder ? getKnownFolders() : (isPerson ? getKnownPersons() : getKnownTags());
+      const matches = source.filter(([tag]) => (isFolder ? tag.toLowerCase().slice(3).includes(query) : tag.toLowerCase().slice(1).startsWith(query))).slice(0, 8);
       if (!matches.length) { closeTagAutocomplete(); return; }
       tagSuggestionIndex = Math.min(tagSuggestionIndex, matches.length - 1);
       tagAutocomplete.innerHTML = matches.map(([tag,count],i) => `
         <button type="button" class="tag-suggestion ${i === tagSuggestionIndex ? 'active' : ''}" data-tag="${escapeHTML(tag)}" role="option">
-          <span class="tag-suggestion-name ${isPerson ? 'person' : ''}">${isPerson ? '👤 ' : ''}${escapeHTML(tag)}</span>
-          <span class="tag-suggestion-count">${count ? `${count} note${count > 1 ? 's' : ''}` : 'raccourci'}</span>
+          <span class="tag-suggestion-name ${isFolder ? 'folder' : (isPerson ? 'person' : '')}">${isFolder ? '📁 ' : (isPerson ? '👤 ' : '')}${escapeHTML(tag)}</span>
+          <span class="tag-suggestion-count">${count ? `${count} note${count > 1 ? 's' : ''}` : (isFolder ? 'dossier' : 'raccourci')}</span>
         </button>`).join('');
       tagAutocomplete.classList.add('visible');
       positionTagAutocomplete();
@@ -3356,7 +3654,7 @@
       } else {
         editingId = null;
         modalTitle.textContent = 'Nouvelle note';
-        setEditorText('');
+        setEditorText(activeFolderFilter && activeFolderFilter !== '__none__' ? `#d:${activeFolderFilter} ` : '');
         noteDateInput.value = fallbackDate;
         pickedDates = new Set(allDaysMode ? [todayKey] : [...selectedDays]);
         pickerAnchorKey = [...pickedDates].sort()[0] || null;
@@ -3716,10 +4014,13 @@
         pill.addEventListener('click', () => toggleTagFilter(pill.dataset.tag || null));
       });
 
+      renderFolderTree(baseScopeNotes);
+
       const filtered = baseScopeNotes.filter(note => {
         const matchesTag = !activeTagFilter || (note.tags || []).includes(activeTagFilter);
         const matchesPerson = !activePersonFilter || (note.assignees || []).some(p => personKey(p) === activePersonFilter);
-          return matchesTag && matchesPerson && noteMatchesSearch(note);
+        const matchesFolder = noteInFolder(note, activeFolderFilter);
+        return matchesTag && matchesPerson && matchesFolder && noteMatchesSearch(note);
       });
       filtered.sort((a, b) => {
         const score = (n) => {
@@ -3737,7 +4038,8 @@
       clearSearchBtn.classList.toggle('visible', Boolean(searchQuery));
       const scopeLabel = isSearching ? 'dans toutes les notes' : 'dans la sélection du calendrier';
       const filterLabel = activeTagFilter ? ` avec ${activeTagFilter}` : '';
-      searchMeta.textContent = `${filtered.length} résultat${filtered.length > 1 ? 's' : ''} ${scopeLabel}${filterLabel}${activePersonFilter ? ` · ${activePersonFilter}` : ''}`;
+      const folderLabel = activeFolderFilter === '__none__' ? ' · 📥 Sans dossier' : (activeFolderFilter ? ` · 📁 ${activeFolderFilter}` : '');
+      searchMeta.textContent = `${filtered.length} résultat${filtered.length > 1 ? 's' : ''} ${scopeLabel}${filterLabel}${activePersonFilter ? ` · ${activePersonFilter}` : ''}${folderLabel}`;
 
       notesList.innerHTML = '';
       if (filtered.length === 0) {
@@ -3748,7 +4050,14 @@
         const card = document.createElement('div');
         card.className = 'note-card';
         card.tabIndex = -1;
+        card.draggable = true;
         card.dataset.noteId = String(note.id);
+        card.addEventListener('dragstart', (e) => {
+          e.dataTransfer.setData('text/foxday-note-id', String(note.id));
+          e.dataTransfer.effectAllowed = 'move';
+          card.classList.add('is-dragging');
+        });
+        card.addEventListener('dragend', () => card.classList.remove('is-dragging'));
         const tags = note.tags || [];
         const noteStatus = getNoteStatus(note);
           const isPending = !!noteStatus && noteStatus !== 'done';
@@ -3767,6 +4076,7 @@
           const label = highlightSearchInEscapedText(escapeHTML(tag));
           return `<span class="tag-pill ${getTagExtraClass(tag)}" data-tag="${escapeHTML(tag)}">${label}</span>`;
         }).join('');
+        const foldersHTML = extractFolders(note.text).map(f => `<span class="folder-badge ${activeFolderFilter === folderKey(f) ? 'active' : ''}" data-folder="${escapeHTML(folderKey(f))}" title="Filtrer sur le dossier ${escapeHTML(f)}">📁 ${escapeHTML(f.replace(/\//g, ' / '))}</span>`).join('');
         const personsHTML = (note.assignees || []).map(p => `<span class="person-badge ${activePersonFilter === personKey(p) ? 'active' : ''}" data-person="${escapeHTML(personKey(p))}" title="Filtrer sur ${escapeHTML(p)}">👤 ${escapeHTML(personLabel(p))}</span>`).join('');
           const showDayBadge = allDaysMode || selectedDays.size > 1 || isMultiDay || isSearching;
         const dayBadgeHTML = showDayBadge
@@ -3779,7 +4089,7 @@
           <div class="note-body">
             <span class="req-chip">${reqLabel(note)}</span><div class="note-content">${note.text.trim() ? formatTextWithTags(note.text, true) : '<span class="muted">(pièce jointe seule)</span>'}</div>
             <div class="note-footer">
-              ${dayBadgeHTML}${personsHTML}${fuChipHTML}${attChipHTML(note)}${chronoChipHTML(note)}
+              ${dayBadgeHTML}${foldersHTML}${personsHTML}${fuChipHTML}${attChipHTML(note)}${chronoChipHTML(note)}
               <span class="note-date">${note.updatedAt ? 'Modifiée le ' + note.updatedAt : note.date}</span>
               ${tagsHTML}
             </div>
@@ -3790,6 +4100,13 @@
           </div>
         `;
         card.addEventListener('click', (e) => {
+          const folderBadge = e.target.closest('.folder-badge');
+          if (folderBadge) {
+            e.stopPropagation();
+            activeFolderFilter = (activeFolderFilter === folderBadge.dataset.folder) ? null : folderBadge.dataset.folder;
+            renderDayNotesSection();
+            return;
+          }
           const personBadge = e.target.closest('.person-badge');
             if (personBadge) {
               e.stopPropagation();
@@ -5351,8 +5668,9 @@
     function formatTextWithTags(text, highlight = false) {
       let escaped = escapeHTML(text);
       if (highlight) escaped = highlightSearchInEscapedText(escaped);
-      return escaped.replace(/(^|\s)([#§][\p{L}\p{N}_-]+)/gu, (match, space, tag) => {
+      return escaped.replace(/(^|\s)(#d:[\p{L}\p{N}_-]+(?:\/[\p{L}\p{N}_-]+)*|[#§][\p{L}\p{N}_-]+)/gu, (match, space, tag) => {
         const plainTag = tag.replace(/<[^>]+>/g, '').toLowerCase();
+        if (plainTag.startsWith('#d:')) return `${space}<span class="inline-folder">${tag}</span>`;
         const extra = plainTag === '#pending' ? ' pending' : (plainTag === '#done' ? ' done' : '');
         return `${space}<span class="${tag.startsWith('§') ? 'inline-person' : 'inline-tag' + extra}">${tag}</span>`;
       });
@@ -6149,8 +6467,9 @@
     }
     function getEditorText() { return readEditor().text; }
     function decorateHTML(text) {
-      return escapeHTML(text).replace(/(^|\s)([#§][\p{L}\p{N}_-]+)/gu, (match, space, tag) => {
+      return escapeHTML(text).replace(/(^|\s)(#d:[\p{L}\p{N}_-]+(?:\/[\p{L}\p{N}_-]+)*|[#§][\p{L}\p{N}_-]+)/gu, (match, space, tag) => {
         const lower = tag.toLowerCase();
+        if (lower.startsWith('#d:')) return `${space}<span class="inline-folder" data-editor-tag="${escapeHTML(lower)}" title="Dossier">${tag}</span>`;
         const extra = lower === '#pending' ? ' pending' : (lower === '#done' ? ' done' : '');
         const title = (lower === '#calendar' || lower === '#cal') ? ' title="Ouvrir le calendrier"' : (lower === '#time' ? ' title="Choisir le créneau dans un semainier"' : '');
         return `${space}<span class="${tag.startsWith('§') ? 'inline-person' : 'inline-tag' + extra}" data-editor-tag="${escapeHTML(lower)}"${title}>${tag}</span>`;
@@ -9724,6 +10043,37 @@
       updateShAuthFields();
       updateFbRulesPreview();
       updateUI();
+
+      // Récupération automatique discrète au chargement si la version distante est plus récente
+      async function autoPullOnStart() {
+        if (!isConnectedCfg(cfg) || cfg.autoSync === false || isSyncing) return;
+        isSyncing = true; updateUI();
+        try {
+          const remote = await remotePull(cfg);
+          if (remote && Array.isArray(remote.notes)) {
+            const remoteTime = remote.updatedAt ? Date.parse(remote.updatedAt) : 0;
+            const localTime = cfg.lastSync ? Date.parse(cfg.lastSync) : 0;
+            const shouldApply = (notes.length === 0 && remote.notes.length > 0) || (remoteTime && remoteTime > localTime);
+            if (shouldApply) {
+              isApplyingRemote = true;
+              try {
+                const res = await FoxdayBackup.applyPayload(remote);
+                cfg.lastSync = remote.updatedAt || new Date().toISOString();
+                saveCfg(cfg);
+                showToast(`☁ Synchronisé (${res.notes} note${res.notes > 1 ? 's' : ''})`);
+              } finally {
+                isApplyingRemote = false;
+              }
+            }
+          }
+        } catch (_) {
+          // Silencieux au démarrage (ex. hors-ligne)
+        } finally {
+          isSyncing = false; updateUI();
+        }
+      }
+      setTimeout(autoPullOnStart, 600);
+
       return { onLocalChange, pushNow, pullNow };
     })();
 
