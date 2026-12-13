@@ -2149,6 +2149,16 @@
         margin-top: 0.7rem; padding: 0.65rem 0.8rem; border-radius: 10px;
         background: var(--surface); border: 1px solid var(--border);
       }
+      .sync-rules-box summary {
+        cursor: pointer; font-size: 0.8rem; font-weight: 600; color: var(--text);
+        list-style: none; display: flex; justify-content: space-between; align-items: center; gap: 0.5rem;
+      }
+      .sync-rules-box summary::-webkit-details-marker { display: none; }
+      .sync-rules-body { margin-top: 0.55rem; }
+      .sync-remember-label {
+        display: inline-flex; align-items: center; gap: 0.45rem; font-size: 0.82rem;
+        color: var(--text); cursor: pointer; margin-top: 0.25rem; user-select: none;
+      }
       .sync-rules-head {
         display: flex; justify-content: space-between; align-items: center; gap: 0.5rem; margin-bottom: 0.4rem;
         font-size: 0.78rem; font-weight: 600; color: var(--text);
@@ -2480,11 +2490,11 @@
       <!-- 2. Firebase Realtime Database -->
       <div class="sync-panel" id="sync-panel-firebase" hidden>
         <div class="sync-guide">
-          <strong>Comment configurer Firebase en 3 étapes (gratuit, protégé par mot de passe) :</strong>
+          <strong>Comment configurer Firebase en 3 étapes (gratuit, chiffré AES-256) :</strong>
           <ol>
             <li>Sur <a href="https://console.firebase.google.com/" target="_blank" rel="noopener">console.firebase.google.com</a>, crée un projet puis active <strong>Realtime Database</strong> et copie son <strong>URL</strong> ci-dessous.</li>
-            <li>Choisis un <strong>mot de passe secret</strong> ci-dessous (lettres, chiffres, <code>-</code> ou <code>_</code>).</li>
-            <li>Dans Firebase → <strong>Realtime Database → Règles</strong>, colle la règle générée ci-dessous puis clique sur <strong>Publier</strong>. Sans ce mot de passe, personne ne peut lire tes notes.</li>
+            <li>Choisis un <strong>mot de passe secret</strong> (tous caractères autorisés). Tes notes sont chiffrées en <strong>AES-256</strong> avant envoi et le mot de passe est haché en <strong>SHA-256</strong>.</li>
+            <li>La 1re fois uniquement, ouvre <strong>Règle Firebase</strong> ci-dessous, copie-la dans <strong>Firebase → Realtime Database → Règles → Publier</strong>.</li>
           </ol>
         </div>
         <div class="sync-field">
@@ -2493,16 +2503,22 @@
         </div>
         <div class="sync-field">
           <label for="sync-fb-pass">2. Mot de passe secret de ton agenda</label>
-          <input type="password" id="sync-fb-pass" placeholder="Ex. MonAgendaSecret-2026" autocomplete="off">
-          <small>Sur tes autres appareils, colle simplement la même URL et ce mot de passe (pas besoin de compte Google).</small>
+          <input type="password" id="sync-fb-pass" placeholder="Ex. MonAgendaSecret.2026!" autocomplete="off">
+          <label class="sync-remember-label">
+            <input type="checkbox" id="sync-fb-remember" checked>
+            Mémoriser le mot de passe sur cet appareil
+          </label>
+          <small>Si décochée : seule l'URL est retenue ; le mot de passe est oublié dès que tu fermes l'onglet.</small>
         </div>
-        <div class="sync-rules-box">
-          <div class="sync-rules-head">
-            <span>3. Règle à coller dans Firebase → Realtime Database → Règles :</span>
+        <details class="sync-rules-box">
+          <summary>
+            <span>3. Règle Firebase (empreinte SHA-256 — à publier la 1re fois)</span>
             <button type="button" class="btn-secondary" id="sync-fb-copy-rules">📋 Copier la règle</button>
+          </summary>
+          <div class="sync-rules-body">
+            <pre class="sync-rules-pre" id="sync-fb-rules-preview"></pre>
           </div>
-          <pre class="sync-rules-pre" id="sync-fb-rules-preview"></pre>
-        </div>
+        </details>
       </div>
 
       <!-- 3. Auto-hébergement (WebDAV / REST) -->
@@ -9233,6 +9249,7 @@
       const ghCopyId = document.getElementById('sync-gh-copy-id');
       const fbUrl = document.getElementById('sync-fb-url');
       const fbPass = document.getElementById('sync-fb-pass');
+      const fbRemember = document.getElementById('sync-fb-remember');
       const fbRulesPreview = document.getElementById('sync-fb-rules-preview');
       const fbCopyRules = document.getElementById('sync-fb-copy-rules');
       const shUrl = document.getElementById('sync-sh-url');
@@ -9248,9 +9265,61 @@
       let isApplyingRemote = false;
       let isSyncing = false;
       let autoTimer = null;
+      let lastRulesText = '';
 
-      function buildFbRules(pass) {
-        const key = (pass || '').trim() || 'TON-MOT-DE-PASSE-SECRET';
+      // ---- Crypto native (SHA-256 + AES-256-GCM via Web Crypto API)
+      function bytesToB64(u8) {
+        let s = '';
+        for (let i = 0; i < u8.length; i += 0x8000) s += String.fromCharCode.apply(null, u8.subarray(i, i + 0x8000));
+        return btoa(s);
+      }
+      function b64ToBytes(b64) {
+        const bin = atob(b64);
+        const u8 = new Uint8Array(bin.length);
+        for (let i = 0; i < bin.length; i++) u8[i] = bin.charCodeAt(i);
+        return u8;
+      }
+      async function sha256Hex(text) {
+        const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(text));
+        return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, '0')).join('');
+      }
+      async function deriveAesKey(pass, salt) {
+        const baseKey = await crypto.subtle.importKey('raw', new TextEncoder().encode(pass), 'PBKDF2', false, ['deriveKey']);
+        return crypto.subtle.deriveKey(
+          { name: 'PBKDF2', salt, iterations: 100000, hash: 'SHA-256' },
+          baseKey,
+          { name: 'AES-GCM', length: 256 },
+          false,
+          ['encrypt', 'decrypt']
+        );
+      }
+      async function encryptPayload(payload, pass) {
+        const salt = crypto.getRandomValues(new Uint8Array(16));
+        const iv = crypto.getRandomValues(new Uint8Array(12));
+        const key = await deriveAesKey(pass, salt);
+        const plain = new TextEncoder().encode(JSON.stringify(payload));
+        const cipher = await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, key, plain);
+        return {
+          encrypted: 'foxday-aes-gcm-v1',
+          salt: bytesToB64(salt),
+          iv: bytesToB64(iv),
+          data: bytesToB64(new Uint8Array(cipher))
+        };
+      }
+      async function decryptPayload(remote, pass) {
+        if (!remote || typeof remote !== 'object') return null;
+        if (remote.encrypted !== 'foxday-aes-gcm-v1') return remote;
+        try {
+          const key = await deriveAesKey(pass, b64ToBytes(remote.salt));
+          const plain = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: b64ToBytes(remote.iv) }, key, b64ToBytes(remote.data));
+          return JSON.parse(new TextDecoder().decode(plain));
+        } catch (_) {
+          throw new Error('Déchiffrement impossible : mot de passe incorrect.');
+        }
+      }
+      async function buildFbRules(pass) {
+        const trimmed = (pass || '').trim();
+        const key = trimmed ? await sha256Hex(trimmed) : 'EMPREINTE-SHA256-GENEREE-AUTOMATIQUEMENT';
         return JSON.stringify({
           rules: {
             foxday_sync: {
@@ -9262,18 +9331,33 @@
           }
         }, null, 2);
       }
-      function updateFbRulesPreview() {
-        fbRulesPreview.textContent = buildFbRules(fbPass.value);
+      async function updateFbRulesPreview() {
+        const txt = await buildFbRules(fbPass.value);
+        lastRulesText = txt;
+        fbRulesPreview.textContent = txt;
       }
 
       function loadCfg() {
         try { return JSON.parse(localStorage.getItem(CFG_KEY) || 'null'); }
         catch (_) { return null; }
       }
+      function isConnectedCfg(c) {
+        if (!c) return false;
+        if (c.provider === 'firebase') return !!(c.url && c.pass);
+        return true;
+      }
       function saveCfg(next) {
         cfg = next;
-        if (cfg) localStorage.setItem(CFG_KEY, JSON.stringify(cfg));
-        else localStorage.removeItem(CFG_KEY);
+        if (cfg) {
+          if (cfg.provider === 'firebase' && cfg.remember === false) {
+            const safe = { provider: 'firebase', url: cfg.url, remember: false, autoSync: cfg.autoSync, lastSync: cfg.lastSync };
+            localStorage.setItem(CFG_KEY, JSON.stringify(safe));
+          } else {
+            localStorage.setItem(CFG_KEY, JSON.stringify(cfg));
+          }
+        } else {
+          localStorage.removeItem(CFG_KEY);
+        }
         updateUI();
       }
       function setFeedback(msg, kind) {
@@ -9303,13 +9387,15 @@
         } catch (_) { return iso; }
       }
       function updateUI() {
-        loginBtn.classList.toggle('is-connected', !!cfg);
+        const connected = isConnectedCfg(cfg);
+        loginBtn.classList.toggle('is-connected', connected);
         loginBtn.classList.toggle('is-syncing', isSyncing);
-        if (cfg) {
+        if (connected) {
+          const tempTag = cfg.provider === 'firebase' && cfg.remember === false ? ' · session temporaire' : '';
           loginLabel.textContent = isSyncing ? '☁ Synchro…' : '☁ ' + (SHORT_NAMES[cfg.provider] || 'Connecté');
-          loginBtn.title = `Connecté (${PROVIDER_NAMES[cfg.provider] || cfg.provider}) · Dernière synchro : ${formatTime(cfg.lastSync)}`;
+          loginBtn.title = `Connecté (${PROVIDER_NAMES[cfg.provider] || cfg.provider}${tempTag}) · Dernière synchro : ${formatTime(cfg.lastSync)}`;
           connectedBar.hidden = false;
-          statusLabel.textContent = 'Connecté · ' + (PROVIDER_NAMES[cfg.provider] || cfg.provider);
+          statusLabel.textContent = 'Connecté · ' + (PROVIDER_NAMES[cfg.provider] || cfg.provider) + (tempTag ? ' (non mémorisé)' : '');
           statusMeta.textContent = 'Dernière synchro : ' + formatTime(cfg.lastSync);
           autoChk.checked = cfg.autoSync !== false;
           connectBtn.textContent = 'Mettre à jour & synchroniser';
@@ -9328,7 +9414,8 @@
           ghGistId.value = cfg.gistId || '';
         } else if (cfg.provider === 'firebase') {
           fbUrl.value = cfg.url || '';
-          fbPass.value = cfg.pass || cfg.slot || '';
+          fbPass.value = cfg.pass || '';
+          fbRemember.checked = cfg.remember !== false;
           updateFbRulesPreview();
         } else if (cfg.provider === 'selfhost') {
           shUrl.value = cfg.url || '';
@@ -9391,25 +9478,29 @@
         }
       }
 
-      // ---- Adaptateur 2 : Firebase Realtime Database (REST + mot de passe dans les règles)
-      function fbEndpoint(c) {
+      // ---- Adaptateur 2 : Firebase Realtime Database (SHA-256 + chiffrement AES-256-GCM)
+      async function fbEndpoint(c) {
         const base = c.url.replace(/\/+$/, '');
-        const secret = encodeURIComponent((c.pass || c.slot || 'foxday').trim());
-        return `${base}/foxday_sync/${secret}.json`;
+        const hash = await sha256Hex((c.pass || '').trim());
+        return `${base}/foxday_sync/${hash}.json`;
       }
       async function fbPull(c) {
-        const r = await fetch(fbEndpoint(c));
-        if (!r.ok) throw new Error('Lecture Firebase impossible (' + r.status + ') : vérifie l\'URL, le mot de passe et que tu as bien publié la règle dans Firebase.');
+        const url = await fbEndpoint(c);
+        const r = await fetch(url);
+        if (!r.ok) throw new Error('Lecture Firebase impossible (' + r.status + ') : vérifie l\'URL, le mot de passe et que tu as bien publié la règle SHA-256 dans Firebase.');
         const data = await r.json();
-        return data && typeof data === 'object' ? data : null;
+        if (!data || typeof data !== 'object') return null;
+        return decryptPayload(data, c.pass.trim());
       }
       async function fbPush(c, payload) {
-        const r = await fetch(fbEndpoint(c), {
+        const url = await fbEndpoint(c);
+        const body = await encryptPayload(payload, c.pass.trim());
+        const r = await fetch(url, {
           method: 'PUT',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify(payload)
+          body: JSON.stringify(body)
         });
-        if (!r.ok) throw new Error('Écriture Firebase impossible (' + r.status + ') : vérifie que tu as bien publié la règle avec le même mot de passe dans Firebase.');
+        if (!r.ok) throw new Error('Écriture Firebase impossible (' + r.status + ') : vérifie que tu as bien publié la règle SHA-256 dans Firebase.');
       }
 
       // ---- Adaptateur 3 : Auto-hébergement (WebDAV / REST GET & PUT)
@@ -9450,7 +9541,7 @@
       }
 
       async function pushNow(silent) {
-        if (!cfg || isSyncing) return;
+        if (!isConnectedCfg(cfg) || isSyncing) return;
         isSyncing = true; updateUI();
         try {
           const payload = await FoxdayBackup.buildPayload();
@@ -9471,7 +9562,7 @@
       }
 
       async function pullNow(confirmOverwrite) {
-        if (!cfg || isSyncing) return;
+        if (!isConnectedCfg(cfg) || isSyncing) return;
         isSyncing = true; updateUI();
         try {
           const remote = await remotePull(cfg);
@@ -9514,12 +9605,12 @@
           const url = fbUrl.value.trim();
           const pass = fbPass.value.trim();
           if (!/^https?:\/\//i.test(url)) throw new Error('Merci d\'indiquer une URL Firebase valide (https://...).');
-          if (!pass) throw new Error('Merci de choisir un mot de passe secret (et de publier la règle ci-dessous dans Firebase).');
-          if (/[.#$\[\]\/'"\\\s]/.test(pass)) throw new Error('Le mot de passe Firebase ne doit pas contenir d\'espaces ni les caractères . # $ [ ] / \' " \\');
+          if (!pass) throw new Error('Merci de saisir ton mot de passe secret.');
           return {
             provider: 'firebase',
             url,
             pass,
+            remember: fbRemember.checked,
             autoSync
           };
         }
@@ -9586,7 +9677,7 @@
       });
 
       function onLocalChange() {
-        if (isApplyingRemote || !cfg || cfg.autoSync === false) return;
+        if (isApplyingRemote || !isConnectedCfg(cfg) || cfg.autoSync === false) return;
         clearTimeout(autoTimer);
         autoTimer = setTimeout(() => { pushNow(true); }, 2500);
       }
@@ -9594,9 +9685,13 @@
       cards.forEach(c => c.addEventListener('click', () => selectProvider(c.dataset.syncProvider)));
       shAuth.addEventListener('change', updateShAuthFields);
       fbPass.addEventListener('input', updateFbRulesPreview);
-      fbCopyRules.addEventListener('click', () => {
-        const txt = buildFbRules(fbPass.value);
-        navigator.clipboard.writeText(txt).then(() => showToast('Règle Firebase copiée ! Colle-la dans Firebase → Règles → Publier.')).catch(() => showToast('Copie manuelle requise.'));
+      fbCopyRules.addEventListener('click', async (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        const txt = await buildFbRules(fbPass.value);
+        lastRulesText = txt;
+        fbRulesPreview.textContent = txt;
+        navigator.clipboard.writeText(txt).then(() => showToast('Règle Firebase (SHA-256) copiée ! Colle-la dans Firebase → Règles → Publier.')).catch(() => showToast('Copie manuelle requise.'));
       });
       ghCopyId.addEventListener('click', () => {
         const val = ghGistId.value.trim();
