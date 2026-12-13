@@ -2057,11 +2057,24 @@
       .cp-empty-doc { color: var(--muted); text-align: center; padding: 2rem 0; }
 
       /* Connexion & Synchronisation multi-appareils */
-      #sync-login-btn { display: inline-flex; align-items: center; gap: 0.4rem; }
-      #sync-login-btn .sync-dot {
-        width: 8px; height: 8px; border-radius: 50%; background: var(--muted); opacity: 0.55; flex-shrink: 0;
+      .header-top {
+        display: flex; justify-content: space-between; align-items: flex-start; gap: 1rem; width: 100%;
       }
-      #sync-login-btn.is-connected .sync-dot { background: #22c55e; opacity: 1; box-shadow: 0 0 0 3px rgba(34, 197, 94, 0.22); }
+      #sync-login-btn {
+        display: inline-flex; align-items: center; gap: 0.45rem; flex-shrink: 0; white-space: nowrap;
+        border-radius: 999px; padding: 0.48rem 1rem; font-weight: 700; font-size: 0.88rem;
+        background: var(--accent-soft); color: var(--accent); border: 1.5px solid var(--accent);
+        box-shadow: var(--shadow-card); transition: background 0.15s, color 0.15s, transform 0.12s;
+      }
+      #sync-login-btn:hover { background: var(--accent); color: #ffffff; }
+      #sync-login-btn.is-connected {
+        background: var(--done-bg); color: var(--done-text); border-color: rgba(34, 197, 94, 0.5);
+      }
+      #sync-login-btn.is-connected:hover { background: #16a34a; color: #ffffff; border-color: #16a34a; }
+      #sync-login-btn .sync-dot {
+        width: 8px; height: 8px; border-radius: 50%; background: currentColor; opacity: 0.7; flex-shrink: 0;
+      }
+      #sync-login-btn.is-connected .sync-dot { background: #22c55e; opacity: 1; box-shadow: 0 0 0 3px rgba(34, 197, 94, 0.25); }
       #sync-login-btn.is-syncing .sync-dot { background: var(--accent); opacity: 1; animation: syncPulse 0.9s infinite alternate; }
       @keyframes syncPulse { from { transform: scale(0.85); opacity: 0.6; } to { transform: scale(1.25); opacity: 1; } }
 
@@ -2149,14 +2162,17 @@
 <body>
 
   <header>
-    <div class="brand">
-      <div class="brand-badge">🦊</div>
-      <div>
-        <h1 style="margin:0; font-size:1.25rem; font-weight:700;">Foxday — Vue Mois & Notes</h1>
-        <p style="margin:0.2rem 0 0; color:var(--muted); font-size:0.85rem;">
-          <kbd>Alt</kbd> + <kbd>N</kbd> pour créer • <kbd>Alt</kbd> + <kbd>S</kbd> pour rechercher • <kbd>Alt</kbd> + <kbd>H</kbd> pour les raccourcis • <kbd>Alt</kbd> + <kbd>T</kbd> thème • <kbd>Alt</kbd> + <kbd>C</kbd> calendrier • <kbd>Alt</kbd> + <kbd>V</kbd> changer de vue • <kbd>Alt</kbd> + <kbd>I</kbd> terminal IA • Tape <code>#calendar</code> pour sélectionner une période • <code>§nom</code> pour attribuer à une personne
-        </p>
+    <div class="header-top">
+      <div class="brand">
+        <div class="brand-badge">🦊</div>
+        <div>
+          <h1 style="margin:0; font-size:1.25rem; font-weight:700;">Foxday — Vue Mois & Notes</h1>
+          <p style="margin:0.2rem 0 0; color:var(--muted); font-size:0.85rem;">
+            <kbd>Alt</kbd> + <kbd>N</kbd> pour créer • <kbd>Alt</kbd> + <kbd>S</kbd> pour rechercher • <kbd>Alt</kbd> + <kbd>H</kbd> pour les raccourcis • <kbd>Alt</kbd> + <kbd>T</kbd> thème • <kbd>Alt</kbd> + <kbd>C</kbd> calendrier • <kbd>Alt</kbd> + <kbd>V</kbd> changer de vue • <kbd>Alt</kbd> + <kbd>I</kbd> terminal IA • Tape <code>#calendar</code> pour sélectionner une période • <code>§nom</code> pour attribuer à une personne
+          </p>
+        </div>
       </div>
+      <button type="button" id="sync-login-btn" title="Connexion & synchronisation multi-appareils"><span class="sync-dot" aria-hidden="true"></span><span id="sync-login-label">☁ Login</span></button>
     </div>
     <div class="header-actions">
         <div class="view-switch" role="tablist" aria-label="Changer de vue">
@@ -2167,7 +2183,6 @@
             <button type="button" id="view-compil-btn" role="tab" aria-selected="false" title="Compil : toutes les notes d'une mission en continu (Alt + V)">📚 Compil</button>
         </div>
       <button type="button" class="btn-secondary" id="term-open-btn" title="Terminal IA (Alt + I)">⌨ Terminal</button>
-      <button type="button" class="btn-secondary" id="sync-login-btn" title="Connexion & synchronisation multi-appareils"><span class="sync-dot" aria-hidden="true"></span><span id="sync-login-label">☁ Login</span></button>
       <button type="button" class="btn-secondary" id="theme-toggle-btn" title="Changer de thème">🌙 Mode sombre</button>
       <button type="button" class="btn-secondary" id="export-txt-btn">Export .txt</button>
       <button type="button" class="btn-secondary" id="export-json-btn" title="Notes seules (sans le contenu des images)">Export .json</button>
