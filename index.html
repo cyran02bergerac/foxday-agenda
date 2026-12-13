@@ -168,6 +168,8 @@
       gap: 1.5rem;
       align-items: start;
     }
+    body.view-files .workspace { grid-template-columns: minmax(0, 1fr); }
+    body.view-files .side-col { display: none; }
 
     @media (max-width: 840px) {
       .workspace {
@@ -1526,12 +1528,39 @@
       [data-theme="dark"] .wk-event { background: hsl(var(--h) 45% 25%); color: hsl(var(--h) 80% 90%); box-shadow: none; }
       .wk-event:hover { filter: brightness(0.97); }
       .wk-event.keyboard-active { outline: 2px solid var(--accent); outline-offset: -1px; z-index: 4; }
+      .wk-event.wk-selected { outline: 2px solid var(--accent); outline-offset: -1px; box-shadow: 0 0 0 3px var(--accent-soft); z-index: 4; }
       .wk-event.is-done { opacity: 0.55; }
       .wk-event.is-done .wk-ev-title { text-decoration: line-through; }
       .wk-event.dragging { z-index: 4; opacity: 0.88; cursor: grabbing; box-shadow: 0 6px 18px rgba(15, 23, 42, 0.3); }
       .wk-ev-title { font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
       .wk-ev-meta { opacity: 0.8; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-size: 0.68rem; }
-      .wk-resize { position: absolute; left: 0; right: 0; bottom: 0; height: 6px; cursor: ns-resize; }
+      .wk-resize-top { position: absolute; left: 0; right: 0; top: 0; height: 6px; cursor: ns-resize; z-index: 2; }
+      .wk-resize { position: absolute; left: 0; right: 0; bottom: 0; height: 6px; cursor: ns-resize; z-index: 2; }
+      .wk-dayhead { position: relative; cursor: pointer; user-select: none; transition: background 0.12s; }
+      .wk-dayhead:hover { background: var(--surface-hover); }
+      .wk-dayhead.wk-day-selected { background: var(--accent-soft); box-shadow: inset 0 -2px 0 var(--accent); }
+      .wk-col.wk-day-selected { background: rgba(234, 88, 12, 0.045); }
+      [data-theme="dark"] .wk-col.wk-day-selected { background: rgba(249, 115, 22, 0.07); }
+      .wk-day-tools {
+        display: flex; justify-content: center; gap: 0.2rem; margin-top: 0.18rem; min-height: 20px;
+      }
+      .wk-day-btn {
+        padding: 0.08rem 0.36rem; font-size: 0.68rem; line-height: 1.2; border-radius: 5px;
+        background: var(--surface); color: var(--muted); border: 1px solid var(--border);
+        cursor: pointer; opacity: 0.55; transition: opacity 0.12s, background 0.12s, color 0.12s, border-color 0.12s;
+      }
+      .wk-dayhead:hover .wk-day-btn, .wk-dayhead.wk-day-selected .wk-day-btn, .wk-day-btn.paste-ready { opacity: 1; }
+      .wk-day-btn:hover { background: var(--surface-hover); color: var(--text); border-color: var(--accent); }
+      .wk-day-btn.paste-ready { background: var(--accent-soft); color: var(--accent); border-color: var(--accent); font-weight: 700; }
+      .wk-day-btn.paste-ready:hover { background: var(--accent); color: #ffffff; }
+      .wk-clip-pill {
+        display: inline-flex; align-items: center; gap: 0.35rem; padding: 0.18rem 0.55rem;
+        border-radius: 999px; font-size: 0.76rem; font-weight: 600;
+        background: var(--accent-soft); color: var(--accent); border: 1px solid var(--accent);
+      }
+      .wk-clip-pill button {
+        background: transparent; color: inherit; border: none; padding: 0 0.2rem; font-size: 0.78rem; cursor: pointer;
+      }
       /* Croix de suppression : visible au survol ou quand le créneau est sélectionné */
       .wk-del {
         position: absolute;
@@ -1819,7 +1848,7 @@
       .wk-event.dragging .wk-play { display: none; }
       .wk-event:hover .wk-ev-title, .wk-event.keyboard-active .wk-ev-title, .wk-event.is-running .wk-ev-title { padding-right: 36px; }
       .wk-event.is-running { cursor: default; box-shadow: inset 0 0 0 2px #ef4444; }
-      .wk-event.is-running .wk-resize { display: none; }
+      .wk-event.is-running .wk-resize, .wk-event.is-running .wk-resize-top { display: none; }
       /* pastille flottante : visible seulement si un chrono tourne et que le volet est hors écran */
       .chrono-pill {
         position: fixed;
@@ -2170,6 +2199,29 @@
         font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
         font-size: 0.74rem; line-height: 1.45; color: var(--text);
       }
+      .sync-quota-box {
+        margin-bottom: 0.8rem; padding: 0.7rem 0.85rem; border-radius: 10px;
+        background: var(--surface); border: 1px solid var(--border);
+      }
+      .sync-quota-head {
+        display: flex; justify-content: space-between; align-items: baseline; flex-wrap: wrap; gap: 0.4rem;
+        font-size: 0.8rem; font-weight: 600; color: var(--text); margin-bottom: 0.45rem;
+      }
+      .sync-quota-val { font-size: 0.78rem; color: var(--muted); font-weight: 600; }
+      .sync-quota-track {
+        width: 100%; height: 8px; border-radius: 999px; background: var(--surface-hover);
+        overflow: hidden; border: 1px solid var(--border);
+      }
+      .sync-quota-fill {
+        height: 100%; width: 0%; border-radius: 999px; background: #22c55e;
+        transition: width 0.25s ease, background 0.25s ease;
+      }
+      .sync-quota-fill.warn { background: #f59e0b; }
+      .sync-quota-fill.danger { background: #ef4444; }
+      .sync-quota-meta {
+        margin-top: 0.4rem; font-size: 0.74rem; color: var(--muted);
+        display: flex; justify-content: space-between; flex-wrap: wrap; gap: 0.35rem;
+      }
       .sync-feedback {
         margin: 0.5rem 0 0.75rem; padding: 0.6rem 0.8rem; border-radius: 8px; font-size: 0.82rem;
         background: var(--surface-hover); color: var(--text); border: 1px solid var(--border);
@@ -2202,7 +2254,7 @@
       [data-theme="dark"] .tag-suggestion-name.folder { color: #c4b5fd; }
 
       .notes-explorer-layout {
-        display: grid; grid-template-columns: 220px minmax(0, 1fr); gap: 0.9rem; align-items: start;
+        display: grid; grid-template-columns: 250px minmax(0, 1fr); gap: 1rem; align-items: start;
       }
       .notes-explorer-layout.folders-hidden { grid-template-columns: minmax(0, 1fr); }
       .notes-explorer-layout.folders-hidden .folder-sidebar { display: none; }
@@ -2250,6 +2302,154 @@
       }
       .note-card[draggable="true"] { cursor: grab; }
       .note-card.is-dragging { opacity: 0.45; }
+
+      /* Explorateur Files (fichiers .html / documents + fil d'Ariane + visionneuse) */
+      .notes-explorer-layout { position: relative; }
+      .notes-explorer-layout.is-file-drop {
+        outline: 2px dashed var(--accent); outline-offset: 4px; border-radius: 12px;
+        background: var(--accent-soft);
+      }
+      .files-main-col { display: flex; flex-direction: column; gap: 0.55rem; min-width: 0; }
+      .files-breadcrumb {
+        display: flex; align-items: center; flex-wrap: wrap; gap: 0.25rem;
+        padding: 0.4rem 0.65rem; border-radius: 9px; background: var(--surface-subtle);
+        border: 1px solid var(--border); font-size: 0.8rem; color: var(--muted);
+      }
+      .files-crumb-btn {
+        background: transparent; color: var(--text); border: none; padding: 0.12rem 0.4rem;
+        border-radius: 6px; font-size: 0.8rem; font-weight: 600; cursor: pointer;
+      }
+      .files-crumb-btn:hover { background: var(--surface-hover); color: var(--accent); }
+      .files-crumb-sep { color: var(--muted); opacity: 0.7; user-select: none; }
+      .files-crumb-count { margin-left: auto; font-size: 0.74rem; color: var(--muted); }
+      .files-crumb-up {
+        padding: 0.14rem 0.5rem; font-size: 0.76rem; font-weight: 600; border-radius: 6px;
+        background: var(--surface); color: var(--text); border: 1px solid var(--border); cursor: pointer;
+        margin-right: 0.25rem;
+      }
+      .files-crumb-up:hover:not(:disabled) { border-color: var(--accent); color: var(--accent); }
+      .files-crumb-up:disabled { opacity: 0.4; cursor: default; }
+      .files-crumb-btn.drag-over { background: var(--accent-soft); color: var(--accent); outline: 1px dashed var(--accent); }
+      .subfolders-grid {
+        display: grid; grid-template-columns: repeat(auto-fill, minmax(175px, 1fr)); gap: 0.55rem;
+      }
+      .subfolders-grid:empty { display: none; }
+      .explorer-folder-card {
+        display: flex; align-items: center; gap: 0.65rem; padding: 0.65rem 0.8rem;
+        border-radius: 10px; border: 1px solid var(--border); background: var(--surface);
+        box-shadow: var(--shadow-card); cursor: pointer; text-align: left; color: var(--text);
+        transition: border-color 0.14s, background 0.14s, transform 0.1s;
+      }
+      .explorer-folder-card:hover { border-color: var(--accent); background: var(--surface-hover); transform: translateY(-1px); }
+      .explorer-folder-card.keyboard-active { outline: 2px solid var(--accent); outline-offset: -2px; background: var(--accent-soft); }
+      .explorer-folder-card.drag-over {
+        background: var(--accent-soft); border-color: var(--accent); outline: 2px dashed var(--accent);
+      }
+      .explorer-folder-icon { font-size: 1.55rem; line-height: 1; flex-shrink: 0; }
+      .explorer-folder-meta { min-width: 0; flex: 1; display: flex; flex-direction: column; gap: 0.1rem; }
+      .explorer-folder-name { font-weight: 700; font-size: 0.88rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+      .explorer-folder-sub { font-size: 0.74rem; color: var(--muted); }
+      .files-section-label {
+        font-size: 0.74rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em;
+        color: var(--muted); margin: 0.25rem 0 0.05rem;
+      }
+      .files-list { display: flex; flex-direction: column; gap: 0.3rem; }
+      .files-list:empty { display: none; }
+      .file-row {
+        display: flex; align-items: center; gap: 0.65rem; padding: 0.55rem 0.75rem;
+        border-radius: 10px; border: 1px solid var(--border); background: var(--surface);
+        box-shadow: var(--shadow-card); cursor: pointer; transition: border-color 0.14s, background 0.14s;
+      }
+      .file-row:hover { border-color: var(--accent); background: var(--surface-hover); }
+      .file-row.keyboard-active { outline: 2px solid var(--accent); outline-offset: -2px; background: var(--surface-hover); }
+      .file-row[draggable="true"] { cursor: grab; }
+      .file-row.is-dragging { opacity: 0.45; }
+      .file-icon {
+        width: 30px; height: 30px; border-radius: 8px; display: inline-flex; align-items: center;
+        justify-content: center; font-size: 1.05rem; flex-shrink: 0;
+        background: var(--accent-soft); color: var(--accent);
+      }
+      .file-icon.is-html { background: rgba(14, 165, 233, 0.14); color: #0284c7; }
+      [data-theme="dark"] .file-icon.is-html { background: rgba(56, 189, 248, 0.18); color: #38bdf8; }
+      .file-icon.is-excel { background: rgba(22, 163, 74, 0.14); color: #15803d; }
+      [data-theme="dark"] .file-icon.is-excel { background: rgba(34, 197, 94, 0.18); color: #4ade80; }
+      .fv-sheet-bar {
+        display: flex; align-items: center; gap: 0.35rem; flex-wrap: wrap;
+        padding: 0.5rem 0.85rem; border-bottom: 1px solid var(--border); background: var(--surface-subtle);
+      }
+      .fv-sheet-tab {
+        padding: 0.28rem 0.65rem; border-radius: 7px; font-size: 0.78rem; font-weight: 600;
+        background: var(--surface); color: var(--text); border: 1px solid var(--border); cursor: pointer;
+      }
+      .fv-sheet-tab.active { background: #15803d; color: #ffffff; border-color: #15803d; }
+      .fv-sheet-wrap { flex: 1; overflow: auto; padding: 0.75rem; }
+      .fv-sheet-table {
+        border-collapse: collapse; width: max-content; min-width: 100%; font-size: 0.82rem;
+        background: var(--surface);
+      }
+      .fv-sheet-table th, .fv-sheet-table td {
+        border: 1px solid var(--border); padding: 0.32rem 0.55rem; text-align: left;
+        vertical-align: top; white-space: pre-wrap; max-width: 340px;
+      }
+      .fv-sheet-table thead th {
+        position: sticky; top: 0; background: var(--surface-hover); font-weight: 700; z-index: 1;
+      }
+      .fv-sheet-table tbody tr:hover td { background: var(--surface-subtle); }
+      .file-info { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 0.12rem; }
+      .file-name {
+        font-weight: 700; font-size: 0.88rem; color: var(--text);
+        white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+      }
+      .file-meta {
+        display: flex; align-items: center; flex-wrap: wrap; gap: 0.4rem;
+        font-size: 0.74rem; color: var(--muted);
+      }
+      .file-ext-badge {
+        padding: 0.05rem 0.4rem; border-radius: 5px; font-size: 0.68rem; font-weight: 700;
+        text-transform: uppercase; background: var(--surface-subtle); border: 1px solid var(--border); color: var(--text);
+      }
+      .file-actions { display: flex; align-items: center; gap: 0.25rem; flex-shrink: 0; }
+      .file-act-btn {
+        padding: 0.26rem 0.5rem; font-size: 0.76rem; border-radius: 7px;
+        background: var(--surface-subtle); color: var(--text); border: 1px solid var(--border); cursor: pointer;
+      }
+      .file-act-btn:hover { background: var(--surface-hover); border-color: var(--accent); color: var(--accent); }
+      .file-act-btn.del:hover { background: rgba(239, 68, 68, 0.12); color: #dc2626; border-color: rgba(239, 68, 68, 0.4); }
+      .folder-del-btn {
+        margin-left: 0.15rem; padding: 0 0.28rem; font-size: 0.68rem; line-height: 1.2; border-radius: 4px;
+        background: transparent; color: var(--muted); border: none; cursor: pointer; opacity: 0; flex-shrink: 0;
+      }
+      .folder-row:hover .folder-del-btn { opacity: 0.75; }
+      .folder-del-btn:hover { opacity: 1 !important; color: #dc2626; background: rgba(239, 68, 68, 0.12); }
+
+      #file-viewer-modal {
+        width: min(1040px, calc(100vw - 2rem)); height: min(86vh, 820px);
+        max-width: none; max-height: none; padding: 0; border: 1px solid var(--border);
+        border-radius: 16px; background: var(--surface); color: var(--text); box-shadow: var(--shadow);
+        overflow: hidden;
+      }
+      #file-viewer-modal[open] { display: flex; flex-direction: column; }
+      #file-viewer-modal::backdrop { background: rgba(15, 23, 42, 0.6); backdrop-filter: blur(2px); }
+      .fv-head {
+        display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; flex-wrap: wrap;
+        padding: 0.75rem 1.1rem; border-bottom: 1px solid var(--border); background: var(--surface-subtle);
+      }
+      .fv-title-wrap { display: flex; align-items: center; gap: 0.55rem; min-width: 0; flex: 1; }
+      .fv-title { font-weight: 700; font-size: 0.95rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+      .fv-sub { font-size: 0.76rem; color: var(--muted); white-space: nowrap; }
+      .fv-actions { display: flex; align-items: center; gap: 0.4rem; flex-shrink: 0; }
+      .fv-body { flex: 1; min-height: 0; overflow: auto; background: var(--bg); display: flex; flex-direction: column; }
+      .fv-iframe { width: 100%; height: 100%; border: none; background: #ffffff; flex: 1; }
+      .fv-pre {
+        margin: 0; padding: 1rem 1.2rem; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+        font-size: 0.84rem; line-height: 1.55; white-space: pre-wrap; overflow-wrap: anywhere; color: var(--text);
+      }
+      .fv-img-wrap { flex: 1; display: flex; align-items: center; justify-content: center; padding: 1rem; overflow: auto; }
+      .fv-img-wrap img { max-width: 100%; max-height: 100%; border-radius: 8px; box-shadow: var(--shadow); }
+      .fv-fallback {
+        flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center;
+        gap: 0.75rem; padding: 2rem; text-align: center; color: var(--muted);
+      }
     </style>
 </head>
 <body>
@@ -2259,9 +2459,9 @@
       <div class="brand">
         <div class="brand-badge">🦊</div>
         <div>
-          <h1 style="margin:0; font-size:1.25rem; font-weight:700;">Foxday — Vue Mois & Notes</h1>
+          <h1 style="margin:0; font-size:1.25rem; font-weight:700;">Foxday — Vue Mois &amp; Files</h1>
           <p style="margin:0.2rem 0 0; color:var(--muted); font-size:0.85rem;">
-            <kbd>Alt</kbd> + <kbd>N</kbd> pour créer • <kbd>Alt</kbd> + <kbd>S</kbd> pour rechercher • <kbd>Alt</kbd> + <kbd>H</kbd> pour les raccourcis • <kbd>Alt</kbd> + <kbd>T</kbd> thème • <kbd>Alt</kbd> + <kbd>C</kbd> calendrier • <kbd>Alt</kbd> + <kbd>V</kbd> changer de vue • <kbd>Alt</kbd> + <kbd>I</kbd> terminal IA • Tape <code>#calendar</code> pour sélectionner une période • <code>§nom</code> pour attribuer à une personne
+            <kbd>Alt</kbd> + <kbd>N</kbd> pour créer • <kbd>Alt</kbd> + <kbd>S</kbd> pour rechercher • <kbd>Alt</kbd> + <kbd>H</kbd> pour les raccourcis • <kbd>Alt</kbd> + <kbd>T</kbd> thème • <kbd>Alt</kbd> + <kbd>D</kbd> calendrier • <kbd>Alt</kbd> + <kbd>O</kbd> changer de vue • <kbd>Alt</kbd> + <kbd>I</kbd> terminal IA • Tape <code>#calendar</code> pour sélectionner une période • <code>§nom</code> pour attribuer à une personne
           </p>
         </div>
       </div>
@@ -2269,11 +2469,11 @@
     </div>
     <div class="header-actions">
         <div class="view-switch" role="tablist" aria-label="Changer de vue">
-          <button type="button" id="view-notes-btn" class="active" role="tab" aria-selected="true" title="Vue notes (Alt + V)">☰ Notes</button>
-          <button type="button" id="view-suivi-btn" role="tab" aria-selected="false" title="Vue suivi (Alt + V)">▦ Suivi</button>
-            <button type="button" id="view-week-btn" role="tab" aria-selected="false" title="Semainier (Alt + V)">🗓 Semainier</button>
-            <button type="button" id="view-stats-btn" role="tab" aria-selected="false" title="Statistiques (Alt + V)">📊 Stats</button>
-            <button type="button" id="view-compil-btn" role="tab" aria-selected="false" title="Compil : toutes les notes d'une mission en continu (Alt + V)">📚 Compil</button>
+          <button type="button" id="view-notes-btn" class="active" role="tab" aria-selected="true" title="Explorateur de fichiers & notes (Alt + O)">📁 Files</button>
+          <button type="button" id="view-suivi-btn" role="tab" aria-selected="false" title="Vue suivi (Alt + O)">▦ Suivi</button>
+            <button type="button" id="view-week-btn" role="tab" aria-selected="false" title="Semainier (Alt + O)">🗓 Semainier</button>
+            <button type="button" id="view-stats-btn" role="tab" aria-selected="false" title="Statistiques (Alt + O)">📊 Stats</button>
+            <button type="button" id="view-compil-btn" role="tab" aria-selected="false" title="Compil : toutes les notes d'une mission en continu (Alt + O)">📚 Compil</button>
         </div>
       <button type="button" class="btn-secondary" id="term-open-btn" title="Terminal IA (Alt + I)">⌨ Terminal</button>
       <button type="button" class="btn-secondary" id="theme-toggle-btn" title="Changer de thème">🌙 Mode sombre</button>
@@ -2348,6 +2548,8 @@
         <h2 class="day-panel-title" id="selected-day-title"></h2>
         <div class="panel-actions">
           <button type="button" class="btn-secondary" id="toggle-folders-btn" title="Afficher / masquer l'explorateur de dossiers (#d:chemin)">📁 Dossiers</button>
+          <button type="button" class="btn-secondary" id="add-file-btn" title="Importer un fichier léger (.html, .xlsx, .xls, .csv, .txt, .md, .pdf, image… max 2 Mo)">+ Fichier</button>
+          <input type="file" id="vault-file-input" multiple hidden>
           <button type="button" id="add-for-day-btn">+ Note</button>
         </div>
       </div>
@@ -2373,9 +2575,14 @@
             <button type="button" class="btn-secondary" id="new-folder-btn" title="Créer un dossier (ex. pro/clientA)">+ Nouveau</button>
           </div>
           <div class="folder-tree" id="folder-tree"></div>
-          <p class="folder-hint">Tape <code>#d:pro/client</code> dans une note ou glisse-dépose une note sur un dossier.</p>
+          <p class="folder-hint">Glisse-dépose des notes, des fichiers (<code>.html</code>, <code>.xlsx</code>, <code>.csv</code>, <code>.pdf</code>…) ou tape <code>#d:pro/client</code>.</p>
         </aside>
-        <main id="notes-list"></main>
+        <div class="files-main-col">
+          <div class="files-breadcrumb" id="files-breadcrumb"></div>
+          <div class="subfolders-grid" id="subfolders-grid"></div>
+          <div class="files-list" id="files-list"></div>
+          <main id="notes-list"></main>
+        </div>
       </div>
     </section>
       <!-- Colonne droite : Suivi des demandes (tableau) -->
@@ -2436,7 +2643,7 @@
         </div>
         <div class="wk-recap" id="wk-recap"></div>
         <div class="wk-wrap" id="wk-grid"></div>
-        <p class="wk-help">Écris <code>#time 9h-12h30</code> dans une note pour la placer ici · glisse sur une journée pour créer un créneau · glisse un bloc pour le déplacer, tire son bord bas pour changer la durée · clique un créneau pour le sélectionner : <kbd>Suppr</kbd> ou la croix ✕ le supprime, <kbd>Entrée</kbd> ou double-clic l'ouvre · <kbd>←</kbd> <kbd>→</kbd> changent de semaine · la grille va jusqu'à minuit (<code>#time 22h-00h</code>) · tape <code>#time</code> dans une note : un sélecteur de semaine s'ouvre pour choisir le créneau · ▶ sur un créneau (ou la touche <kbd>P</kbd>) lance un chrono · le week-end est affiché par défaut (bouton « Week-end » pour le masquer) · la couleur et le total par ligne suivent le premier tag de la note.</p>
+        <p class="wk-help">Écris <code>#time 9h-12h30</code> dans une note pour la placer ici · glisse sur une journée pour créer un créneau · glisse un bloc pour le déplacer, tire son bord <strong>haut ou bas</strong> pour changer l'horaire · clique un créneau (ou <kbd>Ctrl</kbd>+clic pour en sélectionner plusieurs) · clique un jour puis <kbd>Alt</kbd>+<kbd>C</kbd> / <kbd>Alt</kbd>+<kbd>V</kbd> (ou <strong>📋 / 📥</strong> dans l'en-tête du jour) pour copier-coller toute une journée ou une sélection sur un autre jour · <kbd>Ctrl</kbd>+<kbd>Z</kbd> annule.</p>
         <div class="wk-tip" id="wk-tip" hidden></div>
       </section>
       <!-- Colonne droite : Compil (toutes les notes d'un tag, dans l'ordre chronologique) -->
@@ -2576,6 +2783,16 @@
             <li>La 1re fois uniquement, ouvre <strong>Règle Firebase</strong> ci-dessous, copie-la dans <strong>Firebase → Realtime Database → Règles → Publier</strong>.</li>
           </ol>
         </div>
+        <div class="sync-quota-box" id="sync-fb-quota-box">
+          <div class="sync-quota-head">
+            <span>📊 Espace utilisé sur Firebase</span>
+            <span class="sync-quota-val" id="sync-fb-quota-val">Calcul…</span>
+          </div>
+          <div class="sync-quota-track" role="progressbar" aria-label="Espace Firebase utilisé" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="sync-fb-quota-track">
+            <div class="sync-quota-fill" id="sync-fb-quota-fill"></div>
+          </div>
+          <div class="sync-quota-meta" id="sync-fb-quota-meta"></div>
+        </div>
         <div class="sync-field">
           <label for="sync-fb-url">1. URL de la Realtime Database</label>
           <input type="url" id="sync-fb-url" placeholder="https://mon-projet-default-rtdb.europe-west1.firebasedatabase.app" autocomplete="off">
@@ -2646,6 +2863,23 @@
     </form>
   </dialog>
 
+  <!-- Visionneuse de fichiers (.html, texte, image, PDF) -->
+  <dialog id="file-viewer-modal" aria-labelledby="fv-title">
+    <div class="fv-head">
+      <div class="fv-title-wrap">
+        <span id="fv-icon">📄</span>
+        <span class="fv-title" id="fv-title"></span>
+        <span class="fv-sub" id="fv-sub"></span>
+      </div>
+      <div class="fv-actions">
+        <button type="button" class="btn-secondary" id="fv-newtab-btn" title="Ouvrir dans un nouvel onglet">↗ Nouvel onglet</button>
+        <button type="button" class="btn-secondary" id="fv-download-btn" title="Télécharger ce fichier">⬇ Télécharger</button>
+        <button type="button" class="close-btn" id="fv-close-btn" aria-label="Fermer">✕</button>
+      </div>
+    </div>
+    <div class="fv-body" id="fv-body"></div>
+  </dialog>
+
   <!-- Aide raccourcis clavier -->
   <dialog id="shortcuts-modal">
     <div class="modal-header">
@@ -2660,11 +2894,14 @@
       <div style="display:flex;justify-content:space-between;gap:1rem;align-items:center;"><span>Rechercher dans les notes</span><span><kbd>Alt</kbd> + <kbd>S</kbd></span></div>
       <div style="display:flex;justify-content:space-between;gap:1rem;align-items:center;"><span>Afficher / fermer cette aide</span><span><kbd>Alt</kbd> + <kbd>H</kbd></span></div>
       <div style="display:flex;justify-content:space-between;gap:1rem;align-items:center;"><span>Changer de thème clair / sombre</span><span><kbd>Alt</kbd> + <kbd>T</kbd></span></div>
-      <div style="display:flex;justify-content:space-between;gap:1rem;align-items:center;"><span>Naviguer dans les notes</span><span><kbd>↑</kbd> / <kbd>↓</kbd> puis <kbd>Entrée</kbd></span></div>
-      <div style="display:flex;justify-content:space-between;gap:1rem;align-items:center;"><span>Aller au calendrier</span><span><kbd>Alt</kbd> + <kbd>C</kbd></span></div>
+      <div style="display:flex;justify-content:space-between;gap:1rem;align-items:center;"><span>Files : naviguer dans les dossiers, fichiers et notes</span><span><kbd>↑</kbd> <kbd>↓</kbd> <kbd>←</kbd> <kbd>→</kbd></span></div>
+      <div style="display:flex;justify-content:space-between;gap:1rem;align-items:center;"><span>Files : entrer dans un dossier / ouvrir un fichier ou une note</span><span><kbd>Entrée</kbd></span></div>
+      <div style="display:flex;justify-content:space-between;gap:1rem;align-items:center;"><span>Files : revenir au dossier parent</span><span><kbd>Retour arrière</kbd> · <kbd>Alt</kbd> + <kbd>←</kbd></span></div>
+      <div style="display:flex;justify-content:space-between;gap:1rem;align-items:center;"><span>Files : créer un nouveau dossier</span><span><kbd>Alt</kbd> + <kbd>F</kbd></span></div>
+      <div style="display:flex;justify-content:space-between;gap:1rem;align-items:center;"><span>Aller au calendrier</span><span><kbd>Alt</kbd> + <kbd>D</kbd></span></div>
       <div style="display:flex;justify-content:space-between;gap:1rem;align-items:center;"><span>Naviguer / sélectionner dans le calendrier</span><span><kbd>←</kbd><kbd>→</kbd><kbd>↑</kbd><kbd>↓</kbd> · <kbd>Entrée</kbd> · <kbd>Maj</kbd> + <kbd>flèches</kbd> plage · <kbd>Ctrl</kbd> + <kbd>Maj</kbd> + <kbd>flèches</kbd> ajouter</span></div>
       <div style="display:flex;justify-content:space-between;gap:1rem;align-items:center;"><span>Attribuer à une personne (suggestions)</span><span><kbd>§</kbd> (<kbd>Maj</kbd> + <kbd>!</kbd>) puis <kbd>Entrée</kbd></span></div>
-      <div style="display:flex;justify-content:space-between;gap:1rem;align-items:center;"><span>Changer de vue : Notes → Suivi → Semainier → Stats → Compil</span><span><kbd>Alt</kbd> + <kbd>V</kbd></span></div>
+      <div style="display:flex;justify-content:space-between;gap:1rem;align-items:center;"><span>Changer de vue : Files → Suivi → Semainier → Stats → Compil</span><span><kbd>Alt</kbd> + <kbd>O</kbd></span></div>
       <div style="display:flex;justify-content:space-between;gap:1rem;align-items:center;"><span>Ligne sélectionnée : envoyé, en attente</span><span><kbd>E</kbd></span></div>
       <div style="display:flex;justify-content:space-between;gap:1rem;align-items:center;"><span>Ligne sélectionnée : relancé aujourd'hui</span><span><kbd>R</kbd></span></div>
       <div style="display:flex;justify-content:space-between;gap:1rem;align-items:center;"><span>Ligne sélectionnée : réponse reçue</span><span><kbd>V</kbd></span></div>
@@ -2679,6 +2916,7 @@
       <div style="display:flex;justify-content:space-between;gap:1rem;align-items:center;"><span>Semainier : semaine précédente / suivante</span><span><kbd>←</kbd> / <kbd>→</kbd></span></div>
       <div style="display:flex;justify-content:space-between;gap:1rem;align-items:center;"><span>Semainier : créer / déplacer / allonger un créneau</span><span><kbd>glisser</kbd> · <kbd>double-clic</kbd></span></div>
       <div style="display:flex;justify-content:space-between;gap:1rem;align-items:center;"><span>Semainier : sélectionner un créneau / l'ouvrir</span><span><kbd>clic</kbd> · <kbd>double-clic</kbd> ou <kbd>Entrée</kbd></span></div>
+      <div style="display:flex;justify-content:space-between;gap:1rem;align-items:center;"><span>Semainier : copier / coller un créneau ou une journée</span><span><kbd>Alt</kbd> + <kbd>C</kbd> · <kbd>Alt</kbd> + <kbd>V</kbd></span></div>
       <div style="display:flex;justify-content:space-between;gap:1rem;align-items:center;"><span>Supprimer la note / le créneau sélectionné (Notes, Suivi, Semainier) — ou la croix ✕</span><span><kbd>Suppr</kbd></span></div>
       <div style="display:flex;justify-content:space-between;gap:1rem;align-items:center;"><span>Annuler la dernière suppression ou le dernier déplacement</span><span><kbd>Ctrl</kbd> + <kbd>Z</kbd></span></div>
       <div style="display:flex;justify-content:space-between;gap:1rem;align-items:center;"><span>Chrono : champ de saisie → démarrer → arrêter</span><span><kbd>Alt</kbd> + <kbd>P</kbd></span></div>
@@ -2856,10 +3094,23 @@
     const tagAutocomplete = document.getElementById('tag-autocomplete');
     const tagsBar = document.getElementById('tags-bar');
     const notesList = document.getElementById('notes-list');
+    const filesListEl = document.getElementById('files-list');
+    const subfoldersGridEl = document.getElementById('subfolders-grid');
+    const filesBreadcrumbEl = document.getElementById('files-breadcrumb');
+    const addFileBtn = document.getElementById('add-file-btn');
+    const vaultFileInput = document.getElementById('vault-file-input');
     const notesExplorerLayout = document.getElementById('notes-explorer-layout');
     const folderTreeEl = document.getElementById('folder-tree');
     const toggleFoldersBtn = document.getElementById('toggle-folders-btn');
     const newFolderBtn = document.getElementById('new-folder-btn');
+    const fileViewerModal = document.getElementById('file-viewer-modal');
+    const fvIcon = document.getElementById('fv-icon');
+    const fvTitle = document.getElementById('fv-title');
+    const fvSub = document.getElementById('fv-sub');
+    const fvBody = document.getElementById('fv-body');
+    const fvNewTabBtn = document.getElementById('fv-newtab-btn');
+    const fvDownloadBtn = document.getElementById('fv-download-btn');
+    const fvCloseBtn = document.getElementById('fv-close-btn');
     const notesSearch = document.getElementById('notes-search');
     const clearSearchBtn = document.getElementById('clear-search-btn');
     const tagSelect = document.getElementById('tag-select');
@@ -3025,11 +3276,270 @@
     }
 
     // Dossiers : #d:pro/clientA (arborescence façon Explorateur Windows, séparée des #tags)
-    let activeFolderFilter = null; // null = toutes, '__none__' = sans dossier, ou chemin normalisé ex. 'pro/clienta'
+    // + Coffre de fichiers autonomes (.html légers, .txt, .md, .pdf, images…) stockés dans IndexedDB
+    const VAULT_MAX_FILE = 2 * 1024 * 1024; // 2 Mo max par fichier (synchro Firebase fluide)
+    const VaultStore = (function () {
+      let dbP = null;
+      function open() {
+        if (!dbP) {
+          dbP = new Promise((res, rej) => {
+            if (!window.indexedDB) { rej(new Error('IndexedDB indisponible')); return; }
+            const rq = indexedDB.open('foxday_vault_files', 1);
+            rq.onupgradeneeded = () => { if (!rq.result.objectStoreNames.contains('files')) rq.result.createObjectStore('files'); };
+            rq.onsuccess = () => res(rq.result);
+            rq.onerror = () => { dbP = null; rej(rq.error); };
+          });
+        }
+        return dbP;
+      }
+      async function tx(mode, fn) {
+        const db = await open();
+        return new Promise((res, rej) => {
+          const t = db.transaction('files', mode);
+          const out = fn(t.objectStore('files'));
+          t.oncomplete = () => res(out && 'result' in out ? out.result : out);
+          t.onerror = () => rej(t.error);
+        });
+      }
+      return {
+        check: async () => { try { await open(); return true; } catch (_) { return false; } },
+        get: (id) => tx('readonly', s => s.get(id)),
+        put: (id, rec) => tx('readwrite', s => s.put(rec, id)),
+        del: (id) => tx('readwrite', s => s.delete(id)),
+        clear: () => tx('readwrite', s => s.clear())
+      };
+    })();
+
+    let activeFolderFilter = null; // null = tout, '__none__' = sans dossier, ou chemin normalisé ex. 'pro/clienta'
     let foldersPanelOpen = localStorage.getItem('foxday_folders_open') !== '0';
     let collapsedFolders = new Set(JSON.parse(localStorage.getItem('foxday_folders_collapsed') || '[]'));
     let customFolders = JSON.parse(localStorage.getItem('foxday_custom_folders') || '[]');
     if (!Array.isArray(customFolders)) customFolders = [];
+    let vaultFiles = [];
+    try {
+      const rawVf = JSON.parse(localStorage.getItem('foxday_files_meta') || '[]');
+      if (Array.isArray(rawVf)) vaultFiles = rawVf.filter(f => f && f.id && f.name);
+    } catch (_) { vaultFiles = []; }
+
+    function persistVaultMeta() {
+      try { localStorage.setItem('foxday_files_meta', JSON.stringify(vaultFiles)); } catch (_) { /* ignoré */ }
+    }
+    function persistCustomFolders() {
+      try { localStorage.setItem('foxday_custom_folders', JSON.stringify(customFolders)); } catch (_) { /* ignoré */ }
+    }
+    function fileExt(name) {
+      const m = /\.([a-z0-9]{1,8})$/i.exec(String(name || '').trim());
+      return m ? m[1].toLowerCase() : '';
+    }
+    function fileKindIcon(name, mime) {
+      const ext = fileExt(name);
+      if (ext === 'html' || ext === 'htm' || /text\/html/i.test(mime || '')) return { icon: '🌐', isHtml: true, isExcel: false };
+      if (['xlsx','xlsm','xls','ods','csv'].includes(ext) || /spreadsheet|excel|text\/csv/i.test(mime || '')) return { icon: '📗', isHtml: false, isExcel: true };
+      if (ext === 'pdf' || /pdf/i.test(mime || '')) return { icon: '📕', isHtml: false, isExcel: false };
+      if (/^image\//i.test(mime || '') || ['png','jpg','jpeg','gif','webp','svg'].includes(ext)) return { icon: '🖼', isHtml: false, isExcel: false };
+      if (ext === 'json') return { icon: '📊', isHtml: false, isExcel: false };
+      if (['md','txt','log','js','css','xml','yaml','yml'].includes(ext)) return { icon: '📄', isHtml: false, isExcel: false };
+      return { icon: '📎', isHtml: false, isExcel: false };
+    }
+    function isTextLikeFile(name, mime) {
+      const ext = fileExt(name);
+      if (['txt','md','json','js','ts','css','xml','yaml','yml','ini','log','svg'].includes(ext)) return true;
+      return /^text\/(?!csv)|json|xml|javascript/i.test(mime || '');
+    }
+
+    // ---- Lecteur natif CSV & Excel .xlsx (ZIP + XML, 100 % hors-ligne sans librairie externe)
+    function parseCsvRows(text) {
+      const clean = String(text || '').replace(/^\uFEFF/, '');
+      const firstLine = clean.split(/\r?\n/)[0] || '';
+      const sep = (firstLine.split(';').length > firstLine.split(',').length) ? ';' : ',';
+      const rows = [];
+      let row = [], cell = '', inQuotes = false;
+      for (let i = 0; i < clean.length; i++) {
+        const ch = clean[i];
+        if (inQuotes) {
+          if (ch === '"' && clean[i + 1] === '"') { cell += '"'; i++; }
+          else if (ch === '"') inQuotes = false;
+          else cell += ch;
+        } else {
+          if (ch === '"') inQuotes = true;
+          else if (ch === sep) { row.push(cell); cell = ''; }
+          else if (ch === '\r') { /* ignoré */ }
+          else if (ch === '\n') { row.push(cell); rows.push(row); row = []; cell = ''; }
+          else cell += ch;
+        }
+      }
+      if (cell.length || row.length) { row.push(cell); rows.push(row); }
+      return rows.filter(r => r.some(c => c !== ''));
+    }
+    async function unzipEntries(buf) {
+      const u8 = new Uint8Array(buf);
+      const dv = new DataView(buf);
+      let eocd = -1;
+      for (let i = u8.length - 22; i >= Math.max(0, u8.length - 65558); i--) {
+        if (dv.getUint32(i, true) === 0x06054b50) { eocd = i; break; }
+      }
+      if (eocd < 0) throw new Error('Archive XLSX invalide');
+      const totalEntries = dv.getUint16(eocd + 10, true);
+      let ptr = dv.getUint32(eocd + 16, true);
+      const dec = new TextDecoder('utf-8');
+      const files = new Map();
+      for (let i = 0; i < totalEntries; i++) {
+        if (dv.getUint32(ptr, true) !== 0x02014b50) break;
+        const method = dv.getUint16(ptr + 10, true);
+        const compSize = dv.getUint32(ptr + 20, true);
+        const nameLen = dv.getUint16(ptr + 28, true);
+        const extraLen = dv.getUint16(ptr + 30, true);
+        const commentLen = dv.getUint16(ptr + 32, true);
+        const localOff = dv.getUint32(ptr + 42, true);
+        const name = dec.decode(u8.subarray(ptr + 46, ptr + 46 + nameLen));
+        ptr += 46 + nameLen + extraLen + commentLen;
+        if (name.endsWith('/')) continue;
+        const lNameLen = dv.getUint16(localOff + 26, true);
+        const lExtraLen = dv.getUint16(localOff + 28, true);
+        const dataStart = localOff + 30 + lNameLen + lExtraLen;
+        const raw = u8.subarray(dataStart, dataStart + compSize);
+        if (method === 0) {
+          files.set(name, raw);
+        } else if (method === 8) {
+          if (typeof DecompressionStream === 'undefined') throw new Error('Décompression non supportée par ce navigateur');
+          const stream = new Blob([raw]).stream().pipeThrough(new DecompressionStream('deflate-raw'));
+          files.set(name, new Uint8Array(await new Response(stream).arrayBuffer()));
+        }
+      }
+      return files;
+    }
+    function colRefToIndex(ref) {
+      const m = /^([A-Z]+)/i.exec(ref || '');
+      if (!m) return -1;
+      let idx = 0;
+      for (const ch of m[1].toUpperCase()) idx = idx * 26 + (ch.charCodeAt(0) - 64);
+      return idx - 1;
+    }
+    async function parseXlsxSheets(blob) {
+      const files = await unzipEntries(await blob.arrayBuffer());
+      const dec = new TextDecoder('utf-8');
+      const parser = new DOMParser();
+      const readXml = (p) => {
+        const b = files.get(p) || files.get(p.replace(/^\//, ''));
+        return b ? parser.parseFromString(dec.decode(b), 'application/xml') : null;
+      };
+      const shared = [];
+      const ssDoc = readXml('xl/sharedStrings.xml');
+      if (ssDoc) {
+        ssDoc.querySelectorAll('si').forEach(si => {
+          const ts = si.querySelectorAll('t');
+          shared.push(Array.from(ts).map(t => t.textContent || '').join(''));
+        });
+      }
+      const rels = new Map();
+      const relDoc = readXml('xl/_rels/workbook.xml.rels');
+      if (relDoc) {
+        relDoc.querySelectorAll('Relationship').forEach(r => {
+          const id = r.getAttribute('Id');
+          let target = (r.getAttribute('Target') || '').replace(/\\/g, '/').replace(/^\//, '');
+          if (target && !target.startsWith('xl/')) target = 'xl/' + target;
+          if (id && target) rels.set(id, target);
+        });
+      }
+      const wbDoc = readXml('xl/workbook.xml');
+      const sheetSpecs = [];
+      if (wbDoc) {
+        wbDoc.querySelectorAll('sheet').forEach((sh, i) => {
+          const name = sh.getAttribute('name') || `Feuille ${i + 1}`;
+          const rid = sh.getAttribute('r:id') || sh.getAttributeNS('http://schemas.openxmlformats.org/officeDocument/2006/relationships', 'id');
+          const path = (rid && rels.get(rid)) || `xl/worksheets/sheet${i + 1}.xml`;
+          sheetSpecs.push({ name, path });
+        });
+      }
+      if (!sheetSpecs.length) {
+        for (const k of files.keys()) {
+          if (/^xl\/worksheets\/sheet\d+\.xml$/i.test(k)) sheetSpecs.push({ name: k.split('/').pop(), path: k });
+        }
+      }
+      const sheets = [];
+      for (const spec of sheetSpecs) {
+        const doc = readXml(spec.path);
+        if (!doc) continue;
+        const rows = [];
+        let maxCols = 0;
+        const rowEls = doc.querySelectorAll('sheetData > row');
+        let count = 0;
+        for (const rowEl of rowEls) {
+          if (count++ >= 500) break; // garde l'aperçu fluide
+          const arr = [];
+          rowEl.querySelectorAll('c').forEach(c => {
+            const ref = c.getAttribute('r') || '';
+            const ci = colRefToIndex(ref);
+            const idx = ci >= 0 ? ci : arr.length;
+            const t = c.getAttribute('t') || '';
+            let val = '';
+            if (t === 's') {
+              const v = c.querySelector('v');
+              const si = v ? parseInt(v.textContent, 10) : -1;
+              val = (si >= 0 && si < shared.length) ? shared[si] : '';
+            } else if (t === 'inlineStr') {
+              val = Array.from(c.querySelectorAll('t')).map(x => x.textContent || '').join('');
+            } else if (t === 'b') {
+              const v = c.querySelector('v');
+              val = v && v.textContent === '1' ? 'VRAI' : 'FAUX';
+            } else {
+              const v = c.querySelector('v');
+              val = v ? (v.textContent || '') : '';
+            }
+            arr[idx] = val;
+            if (idx + 1 > maxCols) maxCols = idx + 1;
+          });
+          if (arr.some(x => x != null && x !== '')) rows.push(arr);
+        }
+        sheets.push({ name: spec.name, rows, maxCols, truncated: rowEls.length > 500 });
+      }
+      return sheets;
+    }
+    function renderSpreadsheetViewer(sheets) {
+      fvBody.innerHTML = '';
+      if (!sheets.length) {
+        fvBody.innerHTML = '<div class="fv-fallback"><div>Feuille vide ou illisible. Utilise « Télécharger » pour l\'ouvrir dans Excel.</div></div>';
+        return;
+      }
+      let activeIdx = 0;
+      const bar = document.createElement('div');
+      bar.className = 'fv-sheet-bar';
+      const wrap = document.createElement('div');
+      wrap.className = 'fv-sheet-wrap';
+      fvBody.appendChild(bar);
+      fvBody.appendChild(wrap);
+
+      function showSheet(idx) {
+        activeIdx = idx;
+        const sh = sheets[idx];
+        bar.innerHTML = sheets.map((s, i) => `<button type="button" class="fv-sheet-tab ${i === idx ? 'active' : ''}" data-sh="${i}">📗 ${escapeHTML(s.name)} (${s.rows.length})</button>`).join('')
+          + `<button type="button" class="btn-secondary" style="margin-left:auto;padding:0.24rem 0.6rem;font-size:0.76rem;" data-copy-sheet="1">📋 Copier le tableau</button>`;
+        bar.querySelectorAll('[data-sh]').forEach(b => b.addEventListener('click', () => showSheet(Number(b.dataset.sh))));
+        bar.querySelector('[data-copy-sheet]').addEventListener('click', () => {
+          const tsv = sh.rows.map(r => Array.from({ length: sh.maxCols }, (_, c) => String(r[c] ?? '').replace(/\t|\r?\n/g, ' ')).join('\t')).join('\n');
+          navigator.clipboard.writeText(tsv).then(() => showToast(`Tableau "${sh.name}" copié (collable dans Excel ou une note) !`)).catch(() => showToast('Copie impossible.'));
+        });
+        if (!sh.rows.length) {
+          wrap.innerHTML = '<p style="color:var(--muted);padding:1rem;">Cette feuille est vide.</p>';
+          return;
+        }
+        const cols = Math.max(1, sh.maxCols, ...sh.rows.map(r => r.length));
+        const headRow = sh.rows[0];
+        const bodyRows = sh.rows.slice(1);
+        let html = '<table class="fv-sheet-table"><thead><tr>';
+        for (let c = 0; c < cols; c++) html += `<th>${escapeHTML(headRow[c] ?? '')}</th>`;
+        html += '</tr></thead><tbody>';
+        bodyRows.forEach(r => {
+          html += '<tr>';
+          for (let c = 0; c < cols; c++) html += `<td>${escapeHTML(r[c] ?? '')}</td>`;
+          html += '</tr>';
+        });
+        html += '</tbody></table>';
+        if (sh.truncated) html += '<p style="color:var(--muted);font-size:0.78rem;margin-top:0.6rem;">Aperçu limité aux 500 premières lignes — clique sur « Télécharger » pour voir tout le fichier dans Excel.</p>';
+        wrap.innerHTML = html;
+      }
+      showSheet(0);
+    }
 
     function normalizeFolderPath(raw) {
       return String(raw || '')
@@ -3064,6 +3574,7 @@
         }
       };
       customFolders.forEach(p => register(p, 0));
+      vaultFiles.forEach(f => { if (f.folder) register(f.folder, 1); });
       notes.forEach(note => {
         const seenInNote = new Set();
         extractFolders(note.text).forEach(path => {
@@ -3082,32 +3593,59 @@
         .sort((a, b) => a.label.localeCompare(b.label, 'fr'))
         .map(x => [`#d:${x.label}`, x.count]);
     }
-    function noteInFolder(note, filterKey) {
-      if (!filterKey) return true;
-      const folders = extractFolders(note.text).map(folderKey);
-      if (filterKey === '__none__') return folders.length === 0;
+    function getNoteFolderPaths(note) {
+      const fs = extractFolders(note.text);
+      return fs.length ? fs : ['temp'];
+    }
+    function getFileFolderPath(fileMeta) {
+      const clean = normalizeFolderPath(fileMeta.folder || '');
+      return clean || 'temp';
+    }
+    function noteInFolder(note, filterKey, directOnly) {
+      if (!filterKey || filterKey === '__all__') return true;
+      const folders = getNoteFolderPaths(note).map(folderKey);
+      if (directOnly) return folders.includes(filterKey);
       return folders.some(f => f === filterKey || f.startsWith(filterKey + '/'));
+    }
+    function fileInFolder(fileMeta, filterKey, directOnly) {
+      if (!filterKey || filterKey === '__all__') return true;
+      const fk = folderKey(getFileFolderPath(fileMeta));
+      if (directOnly) return fk === filterKey;
+      return fk === filterKey || fk.startsWith(filterKey + '/');
+    }
+    function fileMatchesSearch(fileMeta) {
+      const terms = getSearchTerms();
+      if (!terms.length) return true;
+      const hay = `${fileMeta.name || ''} ${getFileFolderPath(fileMeta)} ${fileExt(fileMeta.name)}`.toLowerCase();
+      return terms.every(t => hay.includes(t));
     }
     function moveNoteToFolder(noteId, targetPath) {
       const note = notes.find(n => String(n.id) === String(noteId));
       if (!note) return;
-      // Retire les anciens #d:... de la note puis ajoute le nouveau (sauf si '__none__')
       let text = String(note.text || '').replace(/(^|\s)#d:[\p{L}\p{N}_-]+(?:\/[\p{L}\p{N}_-]+)*/gu, '$1').replace(/[ \t]{2,}/g, ' ').replace(/^\s+/, '');
-      const clean = targetPath && targetPath !== '__none__' ? normalizeFolderPath(targetPath) : '';
-      if (clean) text = (text.trim() ? text.trimEnd() + ' ' : '') + '#d:' + clean;
+      const clean = normalizeFolderPath(targetPath);
+      const isTemp = !clean || clean.toLowerCase() === 'temp';
+      if (!isTemp) text = (text.trim() ? text.trimEnd() + ' ' : '') + '#d:' + clean;
       note.text = text;
       note.tags = extractTags(text);
       note.assignees = extractPersons(text);
       note.updatedAt = new Date().toLocaleString('fr-FR', { dateStyle: 'short', timeStyle: 'short' });
       saveNotes();
-      showToast(clean ? `📁 Déplacée dans ${clean}` : '📥 Retirée des dossiers');
+      showToast(isTemp ? '📁 Note déplacée dans temp' : `📁 Note déplacée dans ${clean}`);
     }
-    function renderFolderTree(scopeNotes) {
-      notesExplorerLayout.classList.toggle('folders-hidden', !foldersPanelOpen);
-      toggleFoldersBtn.classList.toggle('active', foldersPanelOpen);
-      if (!foldersPanelOpen) return;
-
-      const root = { children: new Map(), notesSet: new Set() };
+    function moveFileToFolder(fileId, targetPath) {
+      const f = vaultFiles.find(x => x.id === fileId);
+      if (!f) return;
+      const clean = normalizeFolderPath(targetPath);
+      const isTemp = !clean || clean.toLowerCase() === 'temp';
+      f.folder = isTemp ? '' : clean;
+      f.updatedAt = new Date().toLocaleString('fr-FR', { dateStyle: 'short', timeStyle: 'short' });
+      persistVaultMeta();
+      saveNotes();
+      showToast(isTemp ? `📁 "${f.name}" déplacé dans temp` : `📁 "${f.name}" déplacé dans ${clean}`);
+    }
+    function buildFolderTreeModel(scopeNotes) {
+      const root = { name: 'Files', path: '', key: '', children: new Map(), itemsSet: new Set() };
       const ensurePath = (path) => {
         const parts = normalizeFolderPath(path).split('/').filter(Boolean);
         let node = root;
@@ -3116,18 +3654,17 @@
           acc = acc ? acc + '/' + seg : seg;
           const k = seg.toLowerCase();
           if (!node.children.has(k)) {
-            node.children.set(k, { name: seg, path: acc, key: acc.toLowerCase(), children: new Map(), notesSet: new Set() });
+            node.children.set(k, { name: seg, path: acc, key: acc.toLowerCase(), children: new Map(), itemsSet: new Set() });
           }
           node = node.children.get(k);
         }
         return node;
       };
+      // Toujours garantir le dossier temp
+      ensurePath('temp');
       customFolders.forEach(p => ensurePath(p));
-      let noFolderCount = 0;
       scopeNotes.forEach(note => {
-        const fs = extractFolders(note.text);
-        if (fs.length === 0) { noFolderCount++; return; }
-        fs.forEach(p => {
+        getNoteFolderPaths(note).forEach(p => {
           const parts = p.split('/').filter(Boolean);
           let node = root;
           let acc = '';
@@ -3135,45 +3672,239 @@
             acc = acc ? acc + '/' + seg : seg;
             const k = seg.toLowerCase();
             if (!node.children.has(k)) {
-              node.children.set(k, { name: seg, path: acc, key: acc.toLowerCase(), children: new Map(), notesSet: new Set() });
+              node.children.set(k, { name: seg, path: acc, key: acc.toLowerCase(), children: new Map(), itemsSet: new Set() });
             }
             node = node.children.get(k);
-            node.notesSet.add(note.id);
+            node.itemsSet.add('n:' + note.id);
           }
         });
       });
+      vaultFiles.forEach(f => {
+        const fp = getFileFolderPath(f);
+        const parts = fp.split('/').filter(Boolean);
+        let node = root;
+        let acc = '';
+        for (const seg of parts) {
+          acc = acc ? acc + '/' + seg : seg;
+          const k = seg.toLowerCase();
+          if (!node.children.has(k)) {
+            node.children.set(k, { name: seg, path: acc, key: acc.toLowerCase(), children: new Map(), itemsSet: new Set() });
+          }
+          node = node.children.get(k);
+          node.itemsSet.add('f:' + f.id);
+        }
+      });
+      return root;
+    }
+    function findFolderNode(root, targetKey) {
+      if (!targetKey || targetKey === '__all__') return root;
+      const parts = targetKey.split('/').filter(Boolean);
+      let node = root;
+      for (const seg of parts) {
+        node = node.children.get(seg.toLowerCase());
+        if (!node) return null;
+      }
+      return node;
+    }
+    function bindFolderDropTarget(el, getTargetPath) {
+      el.addEventListener('dragover', (e) => {
+        const types = Array.from(e.dataTransfer.types || []);
+        const ok = types.includes('text/foxday-note-id') || types.includes('text/foxday-file-id') || types.includes('Files');
+        if (!ok) return;
+        e.preventDefault();
+        e.stopPropagation();
+        e.dataTransfer.dropEffect = types.includes('Files') ? 'copy' : 'move';
+        el.classList.add('drag-over');
+      });
+      el.addEventListener('dragleave', () => el.classList.remove('drag-over'));
+      el.addEventListener('drop', (e) => {
+        el.classList.remove('drag-over');
+        const target = getTargetPath();
+        const noteId = e.dataTransfer.getData('text/foxday-note-id');
+        if (noteId) {
+          e.preventDefault(); e.stopPropagation();
+          moveNoteToFolder(noteId, target);
+          return;
+        }
+        const fileId = e.dataTransfer.getData('text/foxday-file-id');
+        if (fileId) {
+          e.preventDefault(); e.stopPropagation();
+          moveFileToFolder(fileId, target);
+          return;
+        }
+        if (e.dataTransfer.files && e.dataTransfer.files.length) {
+          e.preventDefault(); e.stopPropagation();
+          importVaultFiles(e.dataTransfer.files, target === 'temp' ? '' : target);
+        }
+      });
+    }
+    async function importVaultFiles(fileList, targetFolder) {
+      const arr = Array.from(fileList || []);
+      if (!arr.length) return;
+      if (!(await VaultStore.check())) {
+        showToast('Stockage des fichiers indisponible dans ce navigateur.');
+        return;
+      }
+      const folder = targetFolder && targetFolder !== '__none__' ? normalizeFolderPath(targetFolder) : '';
+      const stamp = new Date().toLocaleString('fr-FR', { dateStyle: 'short', timeStyle: 'short' });
+      let added = 0, skipped = 0;
+      for (const file of arr) {
+        if (file.size > VAULT_MAX_FILE) {
+          skipped++;
+          showToast(`⚠ "${file.name}" ignoré (> 2 Mo max pour garder la synchro rapide)`);
+          continue;
+        }
+        try {
+          const id = 'vf_' + Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+          const mime = file.type || (fileExt(file.name) === 'html' || fileExt(file.name) === 'htm' ? 'text/html' : 'application/octet-stream');
+          await VaultStore.put(id, { blob: file.slice(0, file.size, mime), name: file.name, mime, size: file.size });
+          vaultFiles.unshift({ id, name: file.name, mime, size: file.size, folder, createdAt: stamp, updatedAt: stamp });
+          added++;
+        } catch (err) {
+          skipped++;
+          showToast(`Import impossible (${file.name}) : ` + (err && err.message ? err.message : err));
+        }
+      }
+      if (added) {
+        persistVaultMeta();
+        saveNotes();
+        showToast(`📁 ${added} fichier${added > 1 ? 's importés' : ' importé'}${folder ? ' dans ' + folder : ''}${skipped ? ` (${skipped} ignoré)` : ''}`);
+      }
+    }
+    async function deleteVaultFile(fileMeta) {
+      if (!confirm(`Supprimer le fichier "${fileMeta.name}" ?`)) return;
+      vaultFiles = vaultFiles.filter(f => f.id !== fileMeta.id);
+      persistVaultMeta();
+      try { await VaultStore.del(fileMeta.id); } catch (_) { /* ignoré */ }
+      saveNotes();
+      showToast(`Fichier "${fileMeta.name}" supprimé`);
+    }
+    async function downloadVaultFile(fileMeta) {
+      const rec = await VaultStore.get(fileMeta.id).catch(() => null);
+      if (!rec || !rec.blob) { showToast('Contenu du fichier introuvable.'); return; }
+      downloadFile(fileMeta.name, rec.blob, fileMeta.mime || rec.blob.type || 'application/octet-stream');
+    }
 
+    let fvCurrentFile = null;
+    let fvCurrentBlobUrl = null;
+    function cleanupFileViewerUrl() {
+      if (fvCurrentBlobUrl) { URL.revokeObjectURL(fvCurrentBlobUrl); fvCurrentBlobUrl = null; }
+    }
+    async function openVaultFile(fileMeta) {
+      const rec = await VaultStore.get(fileMeta.id).catch(() => null);
+      if (!rec || !rec.blob) { showToast('Contenu du fichier introuvable dans ce navigateur.'); return; }
+      cleanupFileViewerUrl();
+      fvCurrentFile = { meta: fileMeta, blob: rec.blob };
+      const { icon, isHtml, isExcel } = fileKindIcon(fileMeta.name, fileMeta.mime);
+      const ext = fileExt(fileMeta.name);
+      fvIcon.textContent = icon;
+      fvTitle.textContent = fileMeta.name;
+      fvSub.textContent = `${fmtSize(fileMeta.size)}${fileMeta.folder ? ' · 📁 ' + fileMeta.folder : ''}`;
+      fvBody.innerHTML = '';
+
+      if (isHtml) {
+        const htmlText = await rec.blob.text();
+        const iframe = document.createElement('iframe');
+        iframe.className = 'fv-iframe';
+        iframe.setAttribute('sandbox', 'allow-scripts allow-forms allow-modals allow-popups');
+        iframe.srcdoc = htmlText;
+        fvBody.appendChild(iframe);
+      } else if (ext === 'csv' || /text\/csv/i.test(fileMeta.mime || '')) {
+        const rows = parseCsvRows(await rec.blob.text());
+        const maxCols = rows.reduce((m, r) => Math.max(m, r.length), 0);
+        renderSpreadsheetViewer([{ name: fileMeta.name, rows, maxCols, truncated: false }]);
+      } else if (ext === 'xlsx' || ext === 'xlsm') {
+        try {
+          const sheets = await parseXlsxSheets(rec.blob);
+          renderSpreadsheetViewer(sheets);
+        } catch (err) {
+          fvBody.innerHTML = `<div class="fv-fallback"><div style="font-size:2.4rem;">📗</div><div><strong>${escapeHTML(fileMeta.name)}</strong> (${fmtSize(fileMeta.size)})</div><div>Aperçu indisponible (${escapeHTML(err && err.message ? err.message : 'format non pris en charge')}). Clique sur <strong>⬇ Télécharger</strong> pour l'ouvrir dans Excel.</div></div>`;
+        }
+      } else if (isExcel) {
+        fvBody.innerHTML = `<div class="fv-fallback"><div style="font-size:2.4rem;">📗</div><div><strong>${escapeHTML(fileMeta.name)}</strong> (${fmtSize(fileMeta.size)})</div><div>L'aperçu intégré supporte <code>.xlsx</code> et <code>.csv</code>. Pour ce fichier <code>.${escapeHTML(ext)}</code>, clique sur <strong>⬇ Télécharger</strong> pour l'ouvrir dans Excel.</div></div>`;
+      } else if (/^image\//i.test(fileMeta.mime || '') || ['png','jpg','jpeg','gif','webp','svg'].includes(ext)) {
+        fvCurrentBlobUrl = URL.createObjectURL(rec.blob);
+        const wrap = document.createElement('div');
+        wrap.className = 'fv-img-wrap';
+        const img = document.createElement('img');
+        img.src = fvCurrentBlobUrl;
+        img.alt = fileMeta.name;
+        wrap.appendChild(img);
+        fvBody.appendChild(wrap);
+      } else if (fileExt(fileMeta.name) === 'pdf' || /pdf/i.test(fileMeta.mime || '')) {
+        fvCurrentBlobUrl = URL.createObjectURL(rec.blob);
+        const iframe = document.createElement('iframe');
+        iframe.className = 'fv-iframe';
+        iframe.src = fvCurrentBlobUrl;
+        fvBody.appendChild(iframe);
+      } else if (isTextLikeFile(fileMeta.name, fileMeta.mime)) {
+        const pre = document.createElement('pre');
+        pre.className = 'fv-pre';
+        pre.textContent = await rec.blob.text();
+        fvBody.appendChild(pre);
+      } else {
+        const fb = document.createElement('div');
+        fb.className = 'fv-fallback';
+        fb.innerHTML = `<div style="font-size:2.4rem;">${icon}</div><div><strong>${escapeHTML(fileMeta.name)}</strong> (${fmtSize(fileMeta.size)})</div><div>Aperçu non disponible pour ce format. Utilise « Télécharger » ou « Nouvel onglet ».</div>`;
+        fvBody.appendChild(fb);
+      }
+      if (!fileViewerModal.open) fileViewerModal.showModal();
+    }
+    fvCloseBtn.addEventListener('click', () => fileViewerModal.close());
+    fileViewerModal.addEventListener('close', () => { fvBody.innerHTML = ''; fvCurrentFile = null; cleanupFileViewerUrl(); });
+    fileViewerModal.addEventListener('click', (e) => { if (e.target === fileViewerModal) fileViewerModal.close(); });
+    fvDownloadBtn.addEventListener('click', () => { if (fvCurrentFile) downloadVaultFile(fvCurrentFile.meta); });
+    fvNewTabBtn.addEventListener('click', () => {
+      if (!fvCurrentFile) return;
+      const url = URL.createObjectURL(fvCurrentFile.blob);
+      window.open(url, '_blank', 'noopener');
+      setTimeout(() => URL.revokeObjectURL(url), 60000);
+    });
+
+    function renderFolderTree(scopeNotes, rootModel) {
+      notesExplorerLayout.classList.toggle('folders-hidden', !foldersPanelOpen);
+      toggleFoldersBtn.classList.toggle('active', foldersPanelOpen);
+      if (!foldersPanelOpen) return;
+
+      const root = rootModel || buildFolderTreeModel(scopeNotes);
+      const totalItems = scopeNotes.length + vaultFiles.length;
       const rows = [];
       rows.push(`
-        <button type="button" class="folder-row ${activeFolderFilter === null ? 'active' : ''}" data-folder-key="" data-folder-path="">
+        <button type="button" class="folder-row ${activeFolderFilter === null ? 'active' : ''}" data-folder-key="" data-folder-path="temp">
           <span class="folder-toggle empty">▸</span>
-          <span>🗂</span>
-          <span class="folder-name">Toutes les notes</span>
-          <span class="folder-count">${scopeNotes.length}</span>
+          <span>💻</span>
+          <span class="folder-name">Files (Racine)</span>
+          <span class="folder-count">${root.children.size}</span>
         </button>
       `);
       rows.push(`
-        <button type="button" class="folder-row ${activeFolderFilter === '__none__' ? 'active' : ''}" data-folder-key="__none__" data-folder-path="__none__">
+        <button type="button" class="folder-row ${activeFolderFilter === '__all__' ? 'active' : ''}" data-folder-key="__all__" data-folder-path="temp">
           <span class="folder-toggle empty">▸</span>
-          <span>📥</span>
-          <span class="folder-name">Sans dossier</span>
-          <span class="folder-count">${noFolderCount}</span>
+          <span>🗂</span>
+          <span class="folder-name">Tout voir (à plat)</span>
+          <span class="folder-count">${totalItems}</span>
         </button>
       `);
 
       function walk(node, depth) {
-        const sorted = [...node.children.values()].sort((a, b) => a.name.localeCompare(b.name, 'fr'));
+        const sorted = [...node.children.values()].sort((a, b) => {
+          if (depth === 0 && a.key === 'temp') return -1;
+          if (depth === 0 && b.key === 'temp') return 1;
+          return a.name.localeCompare(b.name, 'fr');
+        });
         for (const child of sorted) {
           const hasKids = child.children.size > 0;
           const isCollapsed = collapsedFolders.has(child.key);
           const isActive = activeFolderFilter === child.key;
           const pad = 0.4 + depth * 0.85;
+          const canDelEmpty = child.key !== 'temp' && child.itemsSet.size === 0 && !hasKids && customFolders.some(cf => cf.toLowerCase() === child.key);
           rows.push(`
             <button type="button" class="folder-row ${isActive ? 'active' : ''}" style="padding-left:${pad}rem" data-folder-key="${escapeHTML(child.key)}" data-folder-path="${escapeHTML(child.path)}" title="#d:${escapeHTML(child.path)}">
               <span class="folder-toggle ${hasKids ? '' : 'empty'}" data-toggle-key="${escapeHTML(child.key)}">${isCollapsed ? '▸' : '▾'}</span>
               <span>${isActive || (hasKids && !isCollapsed) ? '📂' : '📁'}</span>
               <span class="folder-name">${escapeHTML(child.name)}</span>
-              <span class="folder-count">${child.notesSet.size}</span>
+              <span class="folder-count">${child.itemsSet.size}</span>
+              ${canDelEmpty ? `<span class="folder-del-btn" data-del-folder="${escapeHTML(child.key)}" title="Supprimer ce dossier vide">✕</span>` : ''}
             </button>
           `);
           if (hasKids && !isCollapsed) walk(child, depth + 1);
@@ -3184,6 +3915,16 @@
 
       folderTreeEl.querySelectorAll('.folder-row').forEach(btn => {
         btn.addEventListener('click', (e) => {
+          const delBtn = e.target.closest('.folder-del-btn[data-del-folder]');
+          if (delBtn) {
+            e.stopPropagation();
+            const dk = delBtn.dataset.delFolder;
+            customFolders = customFolders.filter(cf => cf.toLowerCase() !== dk);
+            persistCustomFolders();
+            if (activeFolderFilter === dk) activeFolderFilter = null;
+            saveNotes();
+            return;
+          }
           const tog = e.target.closest('.folder-toggle[data-toggle-key]');
           if (tog && !tog.classList.contains('empty')) {
             e.stopPropagation();
@@ -3191,29 +3932,14 @@
             if (collapsedFolders.has(k)) collapsedFolders.delete(k);
             else collapsedFolders.add(k);
             localStorage.setItem('foxday_folders_collapsed', JSON.stringify([...collapsedFolders]));
-            renderFolderTree(scopeNotes);
+            renderFolderTree(scopeNotes, root);
             return;
           }
           const fk = btn.dataset.folderKey || null;
-          activeFolderFilter = (fk && activeFolderFilter === fk) ? null : fk;
+          activeFolderFilter = fk;
           renderDayNotesSection();
         });
-        btn.addEventListener('dragover', (e) => {
-          if (!e.dataTransfer.types.includes('text/foxday-note-id')) return;
-          e.preventDefault();
-          e.dataTransfer.dropEffect = 'move';
-          btn.classList.add('drag-over');
-        });
-        btn.addEventListener('dragleave', () => btn.classList.remove('drag-over'));
-        btn.addEventListener('drop', (e) => {
-          btn.classList.remove('drag-over');
-          const noteId = e.dataTransfer.getData('text/foxday-note-id');
-          if (!noteId) return;
-          e.preventDefault();
-          const target = btn.dataset.folderPath;
-          if (!target) return; // drop sur "Toutes les notes" ignoré
-          moveNoteToFolder(noteId, target);
-        });
+        bindFolderDropTarget(btn, () => btn.dataset.folderPath || 'temp');
       });
     }
     toggleFoldersBtn.addEventListener('click', () => {
@@ -3222,20 +3948,48 @@
       renderDayNotesSection();
     });
     newFolderBtn.addEventListener('click', () => {
-      const def = activeFolderFilter && activeFolderFilter !== '__none__' ? activeFolderFilter + '/' : '';
+      const def = activeFolderFilter && activeFolderFilter !== '__all__' && activeFolderFilter !== 'temp' ? activeFolderFilter + '/' : '';
       const raw = prompt('Nom du dossier (utilise / pour un sous-dossier, ex. pro/clientA) :', def);
       if (!raw) return;
       const clean = normalizeFolderPath(raw).replace(/[^\p{L}\p{N}_\/-]/gu, '-');
       if (!clean) { showToast('Nom de dossier invalide.'); return; }
       if (!customFolders.some(f => f.toLowerCase() === clean.toLowerCase())) {
         customFolders.push(clean);
-        localStorage.setItem('foxday_custom_folders', JSON.stringify(customFolders));
+        persistCustomFolders();
       }
       activeFolderFilter = clean.toLowerCase();
       foldersPanelOpen = true;
       localStorage.setItem('foxday_folders_open', '1');
-      renderDayNotesSection();
-      showToast(`📁 Dossier "${clean}" prêt — glisse des notes dessus ou clique sur + Note`);
+      saveNotes();
+      showToast(`📁 Dossier "${clean}" créé — glisse des notes ou fichiers dessus`);
+    });
+    addFileBtn.addEventListener('click', () => vaultFileInput.click());
+    vaultFileInput.addEventListener('change', () => {
+      const files = vaultFileInput.files;
+      if (files && files.length) {
+        const target = activeFolderFilter && activeFolderFilter !== '__all__' && activeFolderFilter !== 'temp' ? activeFolderFilter : '';
+        importVaultFiles(files, target);
+      }
+      vaultFileInput.value = '';
+    });
+    notesExplorerLayout.addEventListener('dragover', (e) => {
+      if (currentView !== 'notes' || modal.open) return;
+      if (!Array.from(e.dataTransfer.types || []).includes('Files')) return;
+      e.preventDefault();
+      e.dataTransfer.dropEffect = 'copy';
+      notesExplorerLayout.classList.add('is-file-drop');
+    });
+    notesExplorerLayout.addEventListener('dragleave', (e) => {
+      if (!notesExplorerLayout.contains(e.relatedTarget)) notesExplorerLayout.classList.remove('is-file-drop');
+    });
+    notesExplorerLayout.addEventListener('drop', (e) => {
+      notesExplorerLayout.classList.remove('is-file-drop');
+      if (currentView !== 'notes' || modal.open) return;
+      if (!e.dataTransfer.files || !e.dataTransfer.files.length) return;
+      e.preventDefault();
+      e.stopPropagation();
+      const target = activeFolderFilter && activeFolderFilter !== '__all__' && activeFolderFilter !== 'temp' ? activeFolderFilter : '';
+      importVaultFiles(e.dataTransfer.files, target);
     });
 
     // Personnes : §Martin, §moi, ... (jeton sans espace ; adresses e-mail jamais concernées)
@@ -3654,7 +4408,7 @@
       } else {
         editingId = null;
         modalTitle.textContent = 'Nouvelle note';
-        setEditorText(activeFolderFilter && activeFolderFilter !== '__none__' ? `#d:${activeFolderFilter} ` : '');
+        setEditorText(activeFolderFilter && activeFolderFilter !== '__all__' && activeFolderFilter !== 'temp' ? `#d:${activeFolderFilter} ` : '');
         noteDateInput.value = fallbackDate;
         pickedDates = new Set(allDaysMode ? [todayKey] : [...selectedDays]);
         pickerAnchorKey = [...pickedDates].sort()[0] || null;
@@ -3995,10 +4749,18 @@
 
     function renderDayNotesSection() {
       const isSearching = getSearchTerms().length > 0;
-      const baseScopeNotes = isSearching ? notes : getScopeNotes();
-      selectedDayTitle.textContent = isSearching ? 'Recherche globale' : getScopeTitle();
+      const hasGlobalFilter = isSearching || Boolean(activeTagFilter) || Boolean(activePersonFilter);
+      // Dans l'onglet Files, le calendrier est masqué : on travaille toujours sur toutes les notes
+      const baseScopeNotes = notes;
+      const rootModel = buildFolderTreeModel(baseScopeNotes);
+      const isFlatAll = activeFolderFilter === '__all__' || hasGlobalFilter;
+      const isRootView = activeFolderFilter === null && !hasGlobalFilter;
+
+      selectedDayTitle.textContent = isSearching
+        ? 'Recherche globale'
+        : (activeFolderFilter === '__all__' ? 'Tous les fichiers & notes' : (activeFolderFilter ? `📁 ${activeFolderFilter.replace(/\//g, ' / ')}` : 'Explorateur Files'));
       renderTagSelect();
-        renderPersonSelect();
+      renderPersonSelect();
 
       // Les filtres rapides restent courts même avec des centaines de tags.
       const quickTags = ['#pending', '#done'].filter(tag => notes.some(n => (n.tags || []).includes(tag)));
@@ -4014,12 +4776,48 @@
         pill.addEventListener('click', () => toggleTagFilter(pill.dataset.tag || null));
       });
 
-      renderFolderTree(baseScopeNotes);
+      renderFolderTree(baseScopeNotes, rootModel);
 
-      const filtered = baseScopeNotes.filter(note => {
+      // Sous-dossiers du dossier courant (navigation Explorateur Windows dans le panneau principal)
+      subfoldersGridEl.innerHTML = '';
+      let childFolders = [];
+      if (!isFlatAll) {
+        const curNode = findFolderNode(rootModel, activeFolderFilter);
+        if (curNode) {
+          childFolders = [...curNode.children.values()].sort((a, b) => {
+            if (!activeFolderFilter && a.key === 'temp') return -1;
+            if (!activeFolderFilter && b.key === 'temp') return 1;
+            return a.name.localeCompare(b.name, 'fr');
+          });
+        }
+      }
+      childFolders.forEach(ch => {
+        const card = document.createElement('button');
+        card.type = 'button';
+        card.className = 'explorer-folder-card';
+        card.dataset.folderKey = ch.key;
+        card.dataset.folderPath = ch.path;
+        const subCount = ch.children.size;
+        const nItems = ch.itemsSet.size;
+        card.innerHTML = `
+          <span class="explorer-folder-icon">📁</span>
+          <div class="explorer-folder-meta">
+            <span class="explorer-folder-name">${escapeHTML(ch.name)}</span>
+            <span class="explorer-folder-sub">${nItems} élément${nItems > 1 ? 's' : ''}${subCount ? ` · ${subCount} sous-dossier${subCount > 1 ? 's' : ''}` : ''}</span>
+          </div>
+        `;
+        card.addEventListener('click', () => {
+          openExplorerFolder(ch.key);
+        });
+        bindFolderDropTarget(card, () => ch.path);
+        subfoldersGridEl.appendChild(card);
+      });
+
+      // À la racine (sans recherche ni filtre), on affiche uniquement les dossiers (dont temp) comme dans un Explorateur Windows
+      const filtered = isRootView ? [] : baseScopeNotes.filter(note => {
         const matchesTag = !activeTagFilter || (note.tags || []).includes(activeTagFilter);
         const matchesPerson = !activePersonFilter || (note.assignees || []).some(p => personKey(p) === activePersonFilter);
-        const matchesFolder = noteInFolder(note, activeFolderFilter);
+        const matchesFolder = isFlatAll ? true : noteInFolder(note, activeFolderFilter, true);
         return matchesTag && matchesPerson && matchesFolder && noteMatchesSearch(note);
       });
       filtered.sort((a, b) => {
@@ -4036,14 +4834,110 @@
       });
 
       clearSearchBtn.classList.toggle('visible', Boolean(searchQuery));
-      const scopeLabel = isSearching ? 'dans toutes les notes' : 'dans la sélection du calendrier';
+      const matchedFiles = (isRootView || activeTagFilter || activePersonFilter)
+        ? []
+        : vaultFiles.filter(f => (isFlatAll ? true : fileInFolder(f, activeFolderFilter, true)) && fileMatchesSearch(f));
+      const totalShown = filtered.length + matchedFiles.length;
       const filterLabel = activeTagFilter ? ` avec ${activeTagFilter}` : '';
-      const folderLabel = activeFolderFilter === '__none__' ? ' · 📥 Sans dossier' : (activeFolderFilter ? ` · 📁 ${activeFolderFilter}` : '');
-      searchMeta.textContent = `${filtered.length} résultat${filtered.length > 1 ? 's' : ''} ${scopeLabel}${filterLabel}${activePersonFilter ? ` · ${activePersonFilter}` : ''}${folderLabel}`;
+      const folderLabel = activeFolderFilter === '__all__' ? ' · Tout voir' : (activeFolderFilter ? ` · 📁 ${activeFolderFilter}` : ' · Racine');
+      searchMeta.textContent = isRootView
+        ? `${childFolders.length} dossier${childFolders.length > 1 ? 's' : ''} · ${notes.length} note${notes.length > 1 ? 's' : ''}, ${vaultFiles.length} fichier${vaultFiles.length > 1 ? 's' : ''} au total`
+        : `${totalShown} élément${totalShown > 1 ? 's' : ''} (${matchedFiles.length} fichier${matchedFiles.length > 1 ? 's' : ''}, ${filtered.length} note${filtered.length > 1 ? 's' : ''})${filterLabel}${activePersonFilter ? ` · ${activePersonFilter}` : ''}${folderLabel}`;
+
+      // Barre d'adresse / Fil d'Ariane façon Explorateur Windows (avec bouton Parent + zones de drop)
+      const parentKey = (activeFolderFilter && activeFolderFilter !== '__all__')
+        ? (activeFolderFilter.includes('/') ? activeFolderFilter.slice(0, activeFolderFilter.lastIndexOf('/')) : '')
+        : null;
+      const crumbs = [
+        `<button type="button" class="files-crumb-up" id="files-up-btn" ${parentKey === null ? 'disabled' : ''} title="Remonter au dossier parent">⬆ Parent</button>`,
+        `<button type="button" class="files-crumb-btn" data-crumb="">💻 Files</button>`
+      ];
+      if (activeFolderFilter === '__all__') {
+        crumbs.push('<span class="files-crumb-sep">›</span><button type="button" class="files-crumb-btn" data-crumb="__all__">🗂 Tout voir</button>');
+      } else if (activeFolderFilter) {
+        const parts = activeFolderFilter.split('/').filter(Boolean);
+        let acc = '';
+        parts.forEach(seg => {
+          acc = acc ? acc + '/' + seg : seg;
+          crumbs.push(`<span class="files-crumb-sep">›</span><button type="button" class="files-crumb-btn" data-crumb="${escapeHTML(acc)}">${escapeHTML(seg)}</button>`);
+        });
+      }
+      crumbs.push(`<span class="files-crumb-count">${childFolders.length ? `${childFolders.length} dossier${childFolders.length > 1 ? 's' : ''} · ` : ''}${matchedFiles.length} fichier${matchedFiles.length > 1 ? 's' : ''} · ${filtered.length} note${filtered.length > 1 ? 's' : ''}</span>`);
+      filesBreadcrumbEl.innerHTML = crumbs.join('');
+      const upBtn = document.getElementById('files-up-btn');
+      if (upBtn) {
+        upBtn.addEventListener('click', () => {
+          navigateUpFolder();
+        });
+      }
+      filesBreadcrumbEl.querySelectorAll('.files-crumb-btn').forEach(b => {
+        b.addEventListener('click', () => {
+          activeFolderFilter = b.dataset.crumb || null;
+          renderDayNotesSection();
+        });
+        if (b.dataset.crumb && b.dataset.crumb !== '__all__') {
+          bindFolderDropTarget(b, () => b.dataset.crumb);
+        }
+      });
+
+      // Rendu des fichiers autonomes (.html, .xlsx, .csv, .pdf, images…)
+      filesListEl.innerHTML = '';
+      matchedFiles.forEach(f => {
+        const { icon, isHtml, isExcel } = fileKindIcon(f.name, f.mime);
+        const ext = fileExt(f.name);
+        const row = document.createElement('div');
+        row.className = 'file-row';
+        row.tabIndex = -1;
+        row.draggable = true;
+        row.dataset.fileId = f.id;
+        row.addEventListener('dragstart', (e) => {
+          e.dataTransfer.setData('text/foxday-file-id', f.id);
+          e.dataTransfer.effectAllowed = 'move';
+          row.classList.add('is-dragging');
+        });
+        row.addEventListener('dragend', () => row.classList.remove('is-dragging'));
+        const fFolder = getFileFolderPath(f);
+        const fFolderHTML = isFlatAll
+          ? `<span class="folder-badge" data-folder="${escapeHTML(folderKey(fFolder))}">📁 ${escapeHTML(fFolder.replace(/\//g, ' / '))}</span>`
+          : '';
+        row.innerHTML = `
+          <span class="file-icon ${isHtml ? 'is-html' : (isExcel ? 'is-excel' : '')}">${icon}</span>
+          <div class="file-info">
+            <div class="file-name">${escapeHTML(f.name)}</div>
+            <div class="file-meta">
+              ${ext ? `<span class="file-ext-badge">.${escapeHTML(ext)}</span>` : ''}
+              <span>${fmtSize(f.size)}</span>
+              <span>${escapeHTML(f.updatedAt || f.createdAt || '')}</span>
+              ${fFolderHTML}
+            </div>
+          </div>
+          <div class="file-actions">
+            <button type="button" class="file-act-btn open" title="Ouvrir">👁 Ouvrir</button>
+            <button type="button" class="file-act-btn dl" title="Télécharger">⬇</button>
+            <button type="button" class="file-act-btn del" title="Supprimer">✕</button>
+          </div>
+        `;
+        row.addEventListener('click', (e) => {
+          const fb = e.target.closest('.folder-badge');
+          if (fb) { e.stopPropagation(); activeFolderFilter = fb.dataset.folder; renderDayNotesSection(); return; }
+          if (e.target.closest('.file-act-btn.dl')) { e.stopPropagation(); downloadVaultFile(f); return; }
+          if (e.target.closest('.file-act-btn.del')) { e.stopPropagation(); deleteVaultFile(f); return; }
+          openVaultFile(f);
+        });
+        filesListEl.appendChild(row);
+      });
 
       notesList.innerHTML = '';
-      if (filtered.length === 0) {
-        notesList.innerHTML = '<p style="color:var(--muted); margin:0.5rem 0;">Aucune note ne correspond à cette recherche.</p>';
+      if (isRootView) {
+        if (childFolders.length === 0) {
+          notesList.innerHTML = '<p style="color:var(--muted); margin:0.5rem 0;">Aucun dossier — clique sur <strong>+ Nouveau</strong> pour créer un dossier.</p>';
+        }
+        restoreNavActive();
+        return;
+      }
+      if (filtered.length === 0 && matchedFiles.length === 0 && childFolders.length === 0) {
+        notesList.innerHTML = '<p style="color:var(--muted); margin:0.5rem 0;">Ce dossier est vide — clique sur <strong>+ Fichier</strong>, <strong>+ Note</strong>, ou glisse-dépose un fichier ici.</p>';
+        restoreNavActive();
         return;
       }
       filtered.forEach(note => {
@@ -4076,9 +4970,9 @@
           const label = highlightSearchInEscapedText(escapeHTML(tag));
           return `<span class="tag-pill ${getTagExtraClass(tag)}" data-tag="${escapeHTML(tag)}">${label}</span>`;
         }).join('');
-        const foldersHTML = extractFolders(note.text).map(f => `<span class="folder-badge ${activeFolderFilter === folderKey(f) ? 'active' : ''}" data-folder="${escapeHTML(folderKey(f))}" title="Filtrer sur le dossier ${escapeHTML(f)}">📁 ${escapeHTML(f.replace(/\//g, ' / '))}</span>`).join('');
+        const foldersHTML = getNoteFolderPaths(note).map(f => `<span class="folder-badge ${activeFolderFilter === folderKey(f) ? 'active' : ''}" data-folder="${escapeHTML(folderKey(f))}" title="Ouvrir le dossier ${escapeHTML(f)}">📁 ${escapeHTML(f.replace(/\//g, ' / '))}</span>`).join('');
         const personsHTML = (note.assignees || []).map(p => `<span class="person-badge ${activePersonFilter === personKey(p) ? 'active' : ''}" data-person="${escapeHTML(personKey(p))}" title="Filtrer sur ${escapeHTML(p)}">👤 ${escapeHTML(personLabel(p))}</span>`).join('');
-          const showDayBadge = allDaysMode || selectedDays.size > 1 || isMultiDay || isSearching;
+        const showDayBadge = true;
         const dayBadgeHTML = showDayBadge
           ? `<span class="note-day-badge">${colorObj ? `<span class="color-dot" style="background:${colorObj.hex};"></span>` : '📅'} ${formatNoteDaysLabel(note)}</span>`
           : '';
@@ -4087,7 +4981,7 @@
         else if (isDone) actionBtnHTML = `<button type="button" class="status-btn to-pending" title="Repasser en cours">↺ Rouvrir</button>`;
         card.innerHTML = `
           <div class="note-body">
-            <span class="req-chip">${reqLabel(note)}</span><div class="note-content">${note.text.trim() ? formatTextWithTags(note.text, true) : '<span class="muted">(pièce jointe seule)</span>'}</div>
+            <span class="req-chip">📝 ${reqLabel(note)}</span><div class="note-content">${note.text.trim() ? formatTextWithTags(note.text, true) : '<span class="muted">(pièce jointe seule)</span>'}</div>
             <div class="note-footer">
               ${dayBadgeHTML}${foldersHTML}${personsHTML}${fuChipHTML}${attChipHTML(note)}${chronoChipHTML(note)}
               <span class="note-date">${note.updatedAt ? 'Modifiée le ' + note.updatedAt : note.date}</span>
@@ -4331,12 +5225,45 @@
         }
       }
 
-      // ---------- Navigation clavier commune (liste Notes et tableau Suivi) ----------
+      // ---------- Navigation clavier commune (Files, Suivi, Semainier) ----------
+      function navItemKey(el) {
+        if (!el || !el.dataset) return null;
+        if (el.dataset.folderKey) return 'folder:' + el.dataset.folderKey;
+        if (el.dataset.fileId) return 'file:' + el.dataset.fileId;
+        return el.dataset.noteId || null;
+      }
+      function openExplorerFolder(targetKey, selectKey) {
+        activeFolderFilter = targetKey || null;
+        keyboardZone = 'notes';
+        lastNavIndex = 0;
+        keyboardNoteId = selectKey || null;
+        renderDayNotesSection();
+        const items = getNavItems();
+        if (items.length) {
+          const idx = selectKey ? Math.max(0, items.findIndex(c => navItemKey(c) === selectKey)) : 0;
+          setNavActive(items, idx);
+        }
+      }
+      function navigateUpFolder() {
+        if (!activeFolderFilter) return false;
+        if (activeFolderFilter === '__all__') {
+          openExplorerFolder(null);
+          return true;
+        }
+        const prev = activeFolderFilter;
+        const parent = prev.includes('/') ? prev.slice(0, prev.lastIndexOf('/')) : null;
+        openExplorerFolder(parent, 'folder:' + prev);
+        return true;
+      }
       function getNavItems() {
         if (currentView === 'suivi') return [...suiviBody.querySelectorAll('.suivi-row')];
         if (currentView === 'semainier') return [...weekGrid.querySelectorAll('.wk-event')];
         if (currentView === 'stats' || currentView === 'compil') return [];
-        return [...notesList.querySelectorAll('.note-card')];
+        return [
+          ...subfoldersGridEl.querySelectorAll('.explorer-folder-card'),
+          ...filesListEl.querySelectorAll('.file-row'),
+          ...notesList.querySelectorAll('.note-card')
+        ];
       }
       function getActiveNavItem() {
         return getNavItems().find(c => c.classList.contains('keyboard-active')) || null;
@@ -4345,7 +5272,7 @@
         items.forEach((c, i) => c.classList.toggle('keyboard-active', i === idx));
         const item = items[idx];
         if (!item) return;
-        keyboardNoteId = item.dataset.noteId;
+        keyboardNoteId = navItemKey(item);
         lastNavIndex = idx;
         item.focus({ preventScroll: true });
         item.scrollIntoView({ block: 'nearest' });
@@ -4357,10 +5284,10 @@
         if (keyboardNoteId == null) return;
         const items = getNavItems();
         if (!items.length) return;
-        let idx = items.findIndex(c => c.dataset.noteId === String(keyboardNoteId));
+        let idx = items.findIndex(c => navItemKey(c) === String(keyboardNoteId));
         if (idx < 0) idx = Math.min(lastNavIndex, items.length - 1);
         items.forEach((c, i) => c.classList.toggle('keyboard-active', i === idx));
-        keyboardNoteId = items[idx].dataset.noteId;
+        keyboardNoteId = navItemKey(items[idx]);
         lastNavIndex = idx;
       }
 
@@ -4709,6 +5636,7 @@
       // ---------- Bascule Notes / Suivi ----------
       function setView(view, initial = false) {
         currentView = VIEW_ORDER.includes(view) ? view : 'notes';
+        document.body.classList.toggle('view-files', currentView === 'notes');
         document.body.classList.toggle('view-suivi', currentView === 'suivi');
         document.body.classList.toggle('view-semainier', currentView === 'semainier');
         notesPanel.hidden = currentView !== 'notes';
@@ -4770,6 +5698,9 @@
       let weekTagFilter = '';
       let weekDrag = null;
       let weekSuppressClick = false;
+      let wkSelectedDay = null;
+      let wkSelectedNoteIds = new Set();
+      let wkClipboard = null; // { label: string, items: Array<{text, colorId, status, blocks}> }
 
       // ---------- dates ----------
       function addDaysKey(key, n) { const d = parseDateKey(key); d.setDate(d.getDate() + n); return toDateKey(d); }
@@ -4937,13 +5868,15 @@
         const icon = running ? '⏺ ' : (st && st !== 'todo' ? FU_STATUS[st].icon + ' ' : '');
         const title = getNoteTitle(n);
         const range = fmtClock(ev.start) + '–' + fmtClock(ev.end);
-        const tip = `${reqLabel(n)} · ${range} (${fmtDur(ev.end - ev.start)})\n${title}\nDouble-clic : ouvrir · Suppr ou ✕ : supprimer`;
-        return `<div class="wk-event ${st === 'done' ? 'is-done' : ''}${running ? ' is-running' : ''}" role="button" tabindex="-1" data-note-id="${n.id}" data-occ="${ev.occ}" data-day="${ev.day}" data-start="${ev.start}" data-end="${ev.end}" style="top:${top}px;height:${h}px;left:calc(${l}% + 1px);width:calc(${w}% - 3px);--h:${hue}" title="${escapeHTML(tip)}">`
+        const isMultiSel = wkSelectedNoteIds.has(String(n.id));
+        const tip = `${reqLabel(n)} · ${range} (${fmtDur(ev.end - ev.start)})\n${title}\nDouble-clic : ouvrir · Ctrl+clic : multi-sélection · Alt+C : copier · Suppr ou ✕ : supprimer`;
+        return `<div class="wk-event ${st === 'done' ? 'is-done' : ''}${running ? ' is-running' : ''}${isMultiSel ? ' wk-selected' : ''}" role="button" tabindex="-1" data-note-id="${n.id}" data-occ="${ev.occ}" data-day="${ev.day}" data-start="${ev.start}" data-end="${ev.end}" style="top:${top}px;height:${h}px;left:calc(${l}% + 1px);width:calc(${w}% - 3px);--h:${hue}" title="${escapeHTML(tip)}">`
+          + '<div class="wk-resize-top" title="Tirer pour changer l\'heure de début"></div>'
           + `<div class="wk-ev-title">${icon}${escapeHTML(title)}</div>`
           + (h >= 34 ? `<div class="wk-ev-meta">${range}${tag ? ' · ' + escapeHTML(tag) : ''}</div>` : '')
           + chronoPlayBtnHTML(n, running)
           + `<button type="button" class="wk-del" data-note-id="${n.id}" title="Supprimer ${reqLabel(n)} (Suppr)" aria-label="Supprimer ${reqLabel(n)}">✕</button>`
-          + '<div class="wk-resize" title="Tirer pour changer la durée"></div></div>';
+          + '<div class="wk-resize" title="Tirer pour changer l\'heure de fin"></div></div>';
       }
       function alldayChipHTML(a) {
         const n = a.note;
@@ -4982,6 +5915,9 @@
             : `<span class="wk-rc" title="Créneaux sans tag de mission">sans tag · ${fmtDur(m)}</span>`;
         });
         if (!allEvents.length) recap += '<span class="wk-sub">Aucun créneau cette semaine — ajoute <code>#time 9h-12h30</code> à une note, ou glisse sur la grille.</span>';
+        if (wkClipboard && wkClipboard.items.length) {
+          recap += `<span class="wk-clip-pill" title="Clique 📥 sur un jour ou Alt+V pour coller">📋 ${escapeHTML(wkClipboard.label)}<button type="button" data-wk-clear-clip="1" title="Vider le presse-papiers">✕</button></span>`;
+        }
         wkRecap.innerHTML = recap;
 
         // Bouton week-end (avec le nombre de créneaux cachés)
@@ -5001,8 +5937,12 @@
         let html = `<div class="wk-top" style="--cols:${nCols}"><div class="wk-row wk-head"><div></div>`;
         visible.forEach(d => {
           const dt = parseDateKey(d);
-          const tot = (byDay.get(d) || []).reduce((s, e) => s + e.end - e.start, 0);
-          html += `<div class="wk-dayhead ${d === nowKey() ? 'today' : ''} ${isWeekendDate(dt) ? 'weekend' : ''}" data-day="${d}"><span>${WK_DOW[(dt.getDay() + 6) % 7]}</span><span class="num">${dt.getDate()}</span><div class="tot">${tot ? fmtDur(tot) : '—'}</div></div>`;
+          const dayList = byDay.get(d) || [];
+          const tot = dayList.reduce((s, e) => s + e.end - e.start, 0);
+          const hasClip = !!(wkClipboard && wkClipboard.items.length);
+          const copyBtn = dayList.length ? `<button type="button" class="wk-day-btn" data-wk-copy-day="${d}" title="Copier toute cette journée (${dayList.length} créneau${dayList.length > 1 ? 'x' : ''})">📋</button>` : '';
+          const pasteBtn = hasClip ? `<button type="button" class="wk-day-btn paste-ready" data-wk-paste-day="${d}" title="Coller ici (${escapeHTML(wkClipboard.label)})">📥</button>` : '';
+          html += `<div class="wk-dayhead ${d === nowKey() ? 'today' : ''} ${isWeekendDate(dt) ? 'weekend' : ''} ${wkSelectedDay === d ? 'wk-day-selected' : ''}" data-day="${d}" title="Cliquer pour sélectionner cette journée (Alt+C / Alt+V)"><span>${WK_DOW[(dt.getDay() + 6) % 7]}</span><span class="num">${dt.getDate()}</span><div class="tot">${tot ? fmtDur(tot) : '—'}</div><div class="wk-day-tools">${copyBtn}${pasteBtn}</div></div>`;
         });
         html += '</div>';
         if (hasAllday) {
@@ -5024,7 +5964,7 @@
           const list = byDay.get(d);
           layoutDayEvents(list);
           const dt = parseDateKey(d);
-          html += `<div class="wk-col ${isWeekendDate(dt) ? 'weekend' : ''} ${d === nowKey() ? 'today' : ''}" data-day="${d}">`;
+          html += `<div class="wk-col ${isWeekendDate(dt) ? 'weekend' : ''} ${d === nowKey() ? 'today' : ''} ${wkSelectedDay === d ? 'wk-day-selected' : ''}" data-day="${d}">`;
           list.forEach(ev => { html += eventHTML(ev, rs, ppm); });
           if (d === nowKey() && nowMin >= rs * 60 && nowMin <= re * 60) html += `<div class="wk-now" style="top:${(nowMin - rs * 60) * ppm}px"></div>`;
           html += '</div>';
@@ -5115,7 +6055,8 @@
           const cols = [...weekGrid.querySelectorAll('.wk-col')];
           const note = notes.find(n => String(n.id) === evEl.dataset.noteId);
           weekDrag = {
-            type: e.target.closest('.wk-resize') ? 'resize' : 'move', el: evEl, id: evEl.dataset.noteId, occ: Number(evEl.dataset.occ),
+            type: e.target.closest('.wk-resize-top') ? 'resize-top' : (e.target.closest('.wk-resize') ? 'resize' : 'move'),
+            el: evEl, id: evEl.dataset.noteId, occ: Number(evEl.dataset.occ),
             start: Number(evEl.dataset.start), end: Number(evEl.dataset.end), x0: e.clientX, y0: e.clientY,
             cols, rects: cols.map(c => c.getBoundingClientRect()), colIdx0: cols.findIndex(c => c.contains(evEl)),
             multi: note ? noteDays(note).length > 1 : false, moved: false, dayShift: 0,
@@ -5157,7 +6098,13 @@
         const dm = snapMin(dy / ppm, 'round');
         const dur = d.end - d.start;
         let tip;
-        if (d.type === 'resize') {
+        if (d.type === 'resize-top') {
+          d.newStart = Math.max(rs * 60, Math.min(d.end - WK.SNAP, d.start + dm));
+          d.newEnd = d.end;
+          d.el.style.top = ((d.newStart - rs * 60) * ppm) + 'px';
+          d.el.style.height = Math.max(12, (d.end - d.newStart) * ppm - 1) + 'px';
+          tip = `${fmtClock(d.newStart)}–${fmtClock(d.newEnd)} · ${fmtDur(d.newEnd - d.newStart)}`;
+        } else if (d.type === 'resize') {
           d.newStart = d.start;
           d.newEnd = Math.min(re * 60, Math.max(d.start + WK.SNAP, d.end + dm));
           d.el.style.height = Math.max(12, (d.newEnd - d.start) * ppm - 1) + 'px';
@@ -5209,21 +6156,130 @@
         if (b - a < 60) a = Math.max(rs * 60, b - 60);
         openCreateAt(col.dataset.day, a, b);
       });
-      // Un clic SÉLECTIONNE le créneau (comme dans Outlook) : Suppr le supprime, Entrée / double-clic l'ouvre.
-      function selectWeekEvent(el) {
+      // ---------- sélection, copier & coller (créneaux ou journée entière) ----------
+      function cloneBlocksForPaste(blocks) {
+        return Array.isArray(blocks) ? JSON.parse(JSON.stringify(blocks)) : [];
+      }
+      function snapshotNoteForClipboard(n) {
+        return {
+          text: n.text || '',
+          colorId: n.colorId || null,
+          status: getNoteStatus(n) ? 'todo' : null,
+          blocks: cloneBlocksForPaste(n.blocks)
+        };
+      }
+      function copyWeekDay(dayKey) {
+        const seen = new Set();
+        const items = [];
+        notes.forEach(n => {
+          if (seen.has(n.id)) return;
+          if (!noteDays(n).includes(dayKey)) return;
+          if (!parseNoteTimes(n.text).slots.length) return;
+          seen.add(n.id);
+          items.push(snapshotNoteForClipboard(n));
+        });
+        if (!items.length) { showToast(`Aucun créneau à copier sur le ${shortDM(dayKey)}.`); return; }
+        wkClipboard = { label: `${shortDM(dayKey)} (${items.length} créneau${items.length > 1 ? 'x' : ''})`, items };
+        wkSelectedDay = dayKey;
+        renderWeek();
+        showToast(`📋 ${items.length} créneau${items.length > 1 ? 'x' : ''} copié${items.length > 1 ? 's' : ''} (${shortDM(dayKey)}) — clique 📥 sur un jour ou Alt+V`);
+      }
+      function copySelectedWeekSlots() {
+        const ids = wkSelectedNoteIds.size ? [...wkSelectedNoteIds] : (keyboardNoteId ? [String(keyboardNoteId)] : []);
+        const items = [];
+        ids.forEach(id => {
+          const n = notes.find(x => String(x.id) === id);
+          if (n && parseNoteTimes(n.text).slots.length) items.push(snapshotNoteForClipboard(n));
+        });
+        if (!items.length) {
+          if (wkSelectedDay) { copyWeekDay(wkSelectedDay); return; }
+          showToast('Sélectionne un créneau ou clique sur un jour avant de copier (Alt+C).');
+          return;
+        }
+        wkClipboard = { label: `${items.length} créneau${items.length > 1 ? 'x' : ''}`, items };
+        renderWeek();
+        showToast(`📋 ${items.length} créneau${items.length > 1 ? 'x' : ''} copié${items.length > 1 ? 's' : ''} — clique 📥 sur un jour ou Alt+V`);
+      }
+      function pasteWeekToDay(targetDay) {
+        if (!wkClipboard || !wkClipboard.items.length) { showToast('Rien à coller : copie d\'abord un jour (📋) ou un créneau (Alt+C).'); return; }
+        const createdIds = [];
+        const stamp = nowLabel();
+        const baseId = Date.now();
+        wkClipboard.items.forEach((item, idx) => {
+          const newNote = normalizeNote({
+            id: baseId + idx,
+            text: item.text,
+            days: [targetDay],
+            dayKey: targetDay,
+            colorId: item.colorId,
+            date: stamp,
+            updatedAt: null,
+            reqNum: nextReqNum(),
+            status: item.status,
+            blocks: cloneBlocksForPaste(item.blocks)
+          }, idx);
+          notes.push(newNote);
+          createdIds.push(newNote.id);
+        });
+        wkSelectedDay = targetDay;
+        wkSelectedNoteIds = new Set(createdIds.map(String));
+        pushUiUndo(`Collage sur ${shortDM(targetDay)} (${createdIds.length})`, () => {
+          const idSet = new Set(createdIds);
+          notes = notes.filter(n => !idSet.has(n.id));
+        });
+        saveNotes();
+        showToast(`📥 ${createdIds.length} créneau${createdIds.length > 1 ? 'x' : ''} collé${createdIds.length > 1 ? 's' : ''} sur ${shortDM(targetDay)} — Ctrl+Z pour annuler`);
+      }
+
+      // Un clic SÉLECTIONNE le créneau (Ctrl/Maj+clic : multi-sélection) : Suppr le supprime, Ctrl+C copie, Entrée / double-clic l'ouvre.
+      function selectWeekEvent(el, additive = false) {
         keyboardZone = 'notes';
+        const id = String(el.dataset.noteId);
+        if (additive) {
+          if (wkSelectedNoteIds.has(id)) wkSelectedNoteIds.delete(id);
+          else wkSelectedNoteIds.add(id);
+          el.classList.toggle('wk-selected', wkSelectedNoteIds.has(id));
+        } else {
+          wkSelectedNoteIds = new Set([id]);
+          weekGrid.querySelectorAll('.wk-event.wk-selected').forEach(x => x.classList.remove('wk-selected'));
+          el.classList.add('wk-selected');
+        }
+        wkSelectedDay = el.dataset.day || wkSelectedDay;
+        weekGrid.querySelectorAll('.wk-day-selected').forEach(x => x.classList.remove('wk-day-selected'));
+        if (wkSelectedDay) {
+          weekGrid.querySelectorAll(`.wk-dayhead[data-day="${wkSelectedDay}"], .wk-col[data-day="${wkSelectedDay}"]`).forEach(x => x.classList.add('wk-day-selected'));
+        }
         weekGrid.querySelectorAll('.wk-event.keyboard-active').forEach(x => x.classList.remove('keyboard-active'));
         el.classList.add('keyboard-active');
-        keyboardNoteId = el.dataset.noteId;
+        keyboardNoteId = id;
         lastNavIndex = Math.max(0, getNavItems().indexOf(el));
         el.focus({ preventScroll: true });
       }
+      function selectWeekDay(dayKey) {
+        wkSelectedDay = wkSelectedDay === dayKey ? null : dayKey;
+        wkSelectedNoteIds.clear();
+        keyboardNoteId = null;
+        weekGrid.querySelectorAll('.wk-event.keyboard-active, .wk-event.wk-selected').forEach(x => { x.classList.remove('keyboard-active', 'wk-selected'); });
+        weekGrid.querySelectorAll('.wk-day-selected').forEach(x => x.classList.remove('wk-day-selected'));
+        if (wkSelectedDay) {
+          weekGrid.querySelectorAll(`.wk-dayhead[data-day="${wkSelectedDay}"], .wk-col[data-day="${wkSelectedDay}"]`).forEach(x => x.classList.add('wk-day-selected'));
+        }
+      }
       function clearWeekSelection() {
-        weekGrid.querySelectorAll('.wk-event.keyboard-active').forEach(x => x.classList.remove('keyboard-active'));
+        weekGrid.querySelectorAll('.wk-event.keyboard-active, .wk-event.wk-selected').forEach(x => { x.classList.remove('keyboard-active', 'wk-selected'); });
+        weekGrid.querySelectorAll('.wk-day-selected').forEach(x => x.classList.remove('wk-day-selected'));
+        wkSelectedNoteIds.clear();
+        wkSelectedDay = null;
         keyboardNoteId = null;
       }
       weekGrid.addEventListener('click', (e) => {
         if (weekSuppressClick) return;
+        const copyDayBtn = e.target.closest('[data-wk-copy-day]');
+        if (copyDayBtn) { e.stopPropagation(); copyWeekDay(copyDayBtn.dataset.wkCopyDay); return; }
+        const pasteDayBtn = e.target.closest('[data-wk-paste-day]');
+        if (pasteDayBtn) { e.stopPropagation(); pasteWeekToDay(pasteDayBtn.dataset.wkPasteDay); return; }
+        const dayHead = e.target.closest('.wk-dayhead');
+        if (dayHead) { selectWeekDay(dayHead.dataset.day); return; }
         const play = e.target.closest('.wk-play');
         if (play) {
           e.stopPropagation();
@@ -5235,18 +6291,20 @@
         if (del) {
           e.stopPropagation();
           const note = notes.find(x => String(x.id) === del.dataset.noteId);
-          if (note) { keyboardNoteId = null; deleteNote(note); }
+          if (note) { keyboardNoteId = null; wkSelectedNoteIds.delete(String(note.id)); deleteNote(note); }
           return;
         }
         const evEl = e.target.closest('.wk-event');
-        if (evEl) { selectWeekEvent(evEl); return; }
+        if (evEl) { selectWeekEvent(evEl, e.ctrlKey || e.metaKey || e.shiftKey); return; }
         const chip = e.target.closest('.wk-chip-day');
         if (chip) {
           const note = notes.find(x => String(x.id) === chip.dataset.noteId);
           if (note) openNoteModal(note);
           return;
         }
-        clearWeekSelection();   // clic dans le vide : plus rien n'est sélectionné, Suppr ne fait donc rien
+        const col = e.target.closest('.wk-col');
+        if (col) { selectWeekDay(col.dataset.day); return; }
+        clearWeekSelection();
       });
 
       // ---------- barre d'outils ----------
@@ -5264,6 +6322,11 @@
         renderWeek();
       });
       wkRecap.addEventListener('click', (e) => {
+        if (e.target.closest('[data-wk-clear-clip]')) {
+          wkClipboard = null;
+          renderWeek();
+          return;
+        }
         const b = e.target.closest('button[data-tag]');
         if (!b) return;
         weekTagFilter = weekTagFilter === b.dataset.tag ? '' : b.dataset.tag;
@@ -5814,13 +6877,26 @@
         openNoteModal();
         return;
       }
-      if (e.altKey && !e.ctrlKey && !e.metaKey && e.code === 'KeyC') {
+      if (e.altKey && !e.ctrlKey && !e.metaKey && e.code === 'KeyC' && currentView === 'semainier' && !modal.open && !shortcutsModal.open && !document.getElementById('sync-modal')?.open) {
+        e.preventDefault();
+        e.stopPropagation();
+        copySelectedWeekSlots();
+        return;
+      }
+      if (e.altKey && !e.ctrlKey && !e.metaKey && e.code === 'KeyV' && currentView === 'semainier' && !modal.open && !shortcutsModal.open && !document.getElementById('sync-modal')?.open) {
+        e.preventDefault();
+        e.stopPropagation();
+        const target = wkSelectedDay || (nowKey() >= weekStart && nowKey() <= addDaysKey(weekStart, 6) ? nowKey() : weekStart);
+        pasteWeekToDay(target);
+        return;
+      }
+      if (e.altKey && !e.ctrlKey && !e.metaKey && e.code === 'KeyD') {
         e.preventDefault();
         e.stopPropagation();
         focusMainCalendar();
         return;
       }
-      if (e.altKey && !e.ctrlKey && !e.metaKey && e.code === 'KeyV') {
+      if (e.altKey && !e.ctrlKey && !e.metaKey && e.code === 'KeyO') {
           e.preventDefault();
           e.stopPropagation();
           compilReturn = null;
@@ -5856,9 +6932,28 @@
           searchEl.select();
         return;
       }
+      if (e.key === 'Escape' && fileViewerModal.open) {
+        e.preventDefault();
+        e.stopPropagation();
+        fileViewerModal.close();
+        return;
+      }
+      if (e.altKey && !e.ctrlKey && !e.metaKey && e.code === 'KeyF' && currentView === 'notes' && !modal.open && !shortcutsModal.open && !fileViewerModal.open && !document.getElementById('sync-modal')?.open) {
+        e.preventDefault();
+        e.stopPropagation();
+        newFolderBtn.click();
+        return;
+      }
+      if (e.altKey && !e.ctrlKey && !e.metaKey && e.key === 'ArrowLeft' && currentView === 'notes' && !modal.open && !shortcutsModal.open && !fileViewerModal.open && !document.getElementById('sync-modal')?.open) {
+        if (navigateUpFolder()) {
+          e.preventDefault();
+          e.stopPropagation();
+        }
+        return;
+      }
       const active = document.activeElement;
       const typing = active && (active.matches('input, textarea, select') || active.isContentEditable);
-      const overlaysOpen = modal.open || shortcutsModal.open || calendarPickerBox.classList.contains('visible');
+      const overlaysOpen = modal.open || shortcutsModal.open || fileViewerModal.open || Boolean(document.getElementById('sync-modal')?.open) || calendarPickerBox.classList.contains('visible');
       const plainKey = !e.altKey && !e.ctrlKey && !e.metaKey;
         const navReady = keyboardZone === 'notes' && !e.target.closest?.('.day-cell') && !typing && !overlaysOpen;
         // Ctrl+Z : annule la dernière suppression / le dernier déplacement de créneau (note par note)
@@ -5867,6 +6962,39 @@
           const undone = uiUndo();
           showToast(undone ? `↶ Annulé : ${undone}` : 'Rien à annuler ici (les commandes du terminal ont leur propre « undo »)');
           return;
+        }
+        // Files : Retour arrière remonte au dossier parent
+        if (navReady && currentView === 'notes' && plainKey && !e.shiftKey && e.key === 'Backspace') {
+          if (navigateUpFolder()) {
+            e.preventDefault();
+            return;
+          }
+        }
+        // Files : ← / → naviguent dans les dossiers (ou ← remonte au parent, → ouvre)
+        if (navReady && currentView === 'notes' && plainKey && !e.shiftKey && (e.key === 'ArrowLeft' || e.key === 'ArrowRight')) {
+          const items = getNavItems();
+          const activeItem = getActiveNavItem();
+          const isRight = e.key === 'ArrowRight';
+          if (activeItem && activeItem.classList.contains('explorer-folder-card')) {
+            const folderCards = [...subfoldersGridEl.querySelectorAll('.explorer-folder-card')];
+            const fi = folderCards.indexOf(activeItem);
+            if (isRight) {
+              e.preventDefault();
+              if (fi >= 0 && fi < folderCards.length - 1) setNavActive(items, items.indexOf(folderCards[fi + 1]));
+              else openExplorerFolder(activeItem.dataset.folderKey);
+              return;
+            } else {
+              e.preventDefault();
+              if (fi > 0) setNavActive(items, items.indexOf(folderCards[fi - 1]));
+              else navigateUpFolder();
+              return;
+            }
+          } else if (isRight) {
+            if (activeItem) { e.preventDefault(); activeItem.click(); return; }
+            if (items.length) { e.preventDefault(); setNavActive(items, 0); return; }
+          } else {
+            if (navigateUpFolder()) { e.preventDefault(); return; }
+          }
         }
         // Stats : ← / → changent de période
         if (navReady && currentView === 'stats' && plainKey && !e.shiftKey && (e.key === 'ArrowLeft' || e.key === 'ArrowRight')) {
@@ -5880,20 +7008,27 @@
           shiftWeek(e.key === 'ArrowRight' ? 1 : -1);
           return;
         }
-        // Suppr : supprime la note sélectionnée au clavier (↑ / ↓), puis sélectionne sa voisine
+        // Suppr : supprime la note ou le fichier sélectionné au clavier (↑ / ↓), puis sélectionne sa voisine
         if (navReady && plainKey && !e.shiftKey && e.key === 'Delete') {
           const activeItem = getActiveNavItem();
           if (activeItem) {
             e.preventDefault();
-            const items = getNavItems();
-            const idx = items.indexOf(activeItem);
-            const id = activeItem.dataset.noteId;
-            const other = items.slice(idx + 1).find(i => i.dataset.noteId !== id) || items.slice(0, idx).reverse().find(i => i.dataset.noteId !== id);
-            const target = notes.find(x => String(x.id) === id);
-            if (target) {
-              keyboardNoteId = other ? other.dataset.noteId : null;
-              lastNavIndex = Math.max(0, idx);
-              deleteNote(target);
+            if (activeItem.dataset.fileId) {
+              const f = vaultFiles.find(x => x.id === activeItem.dataset.fileId);
+              if (f) deleteVaultFile(f);
+              return;
+            }
+            if (activeItem.dataset.noteId) {
+              const items = getNavItems();
+              const idx = items.indexOf(activeItem);
+              const id = activeItem.dataset.noteId;
+              const other = items.slice(idx + 1).find(i => i.dataset.noteId !== id) || items.slice(0, idx).reverse().find(i => i.dataset.noteId !== id);
+              const target = notes.find(x => String(x.id) === id);
+              if (target) {
+                keyboardNoteId = other ? navItemKey(other) : null;
+                lastNavIndex = Math.max(0, idx);
+                deleteNote(target);
+              }
             }
             return;
           }
@@ -6920,10 +8055,43 @@
         list.forEach(n => (n.blocks || []).forEach(b => { if (b.type === 'image') used.add(b.id); }));
         return [...used];
       }
+      async function collectVaultFilesData() {
+        const out = [];
+        for (const meta of vaultFiles) {
+          let rec = null;
+          try { rec = await VaultStore.get(meta.id); } catch (_) { rec = null; }
+          if (!rec || !rec.blob) continue;
+          const dataUrl = await readAsDataURL(rec.blob);
+          out.push({ ...meta, data: dataUrl });
+        }
+        return out;
+      }
+      async function restoreVaultFilesData(list) {
+        if (!Array.isArray(list)) return 0;
+        let ok = 0;
+        const nextMeta = [];
+        if (await VaultStore.check()) {
+          await VaultStore.clear();
+          for (const item of list) {
+            if (!item || !item.id || !item.name || !item.data) continue;
+            try {
+              const blob = dataUrlToBlob(item.data);
+              await VaultStore.put(item.id, { blob, name: item.name, mime: item.mime || blob.type, size: blob.size });
+              const { data: _d, ...meta } = item;
+              nextMeta.push({ ...meta, size: blob.size });
+              ok++;
+            } catch (_) { /* ignoré */ }
+          }
+        }
+        vaultFiles = nextMeta;
+        persistVaultMeta();
+        return ok;
+      }
       async function create() {
         const ids = usedImageIds(notes);
+        const vFiles = await collectVaultFilesData();
         let parts = [];
-        const meta = { format: FORMAT, version: 1, app: 'Foxday', createdAt: new Date().toISOString(), req_counter: getReqCounter(), notes };
+        const meta = { format: FORMAT, version: 1, app: 'Foxday', createdAt: new Date().toISOString(), req_counter: getReqCounter(), customFolders, vaultFiles: vFiles, notes };
         parts.push(JSON.stringify(meta).slice(0, -1) + ',"images":{');
         let first = true, ok = 0, missing = 0;
         for (const id of ids) {
@@ -6940,22 +8108,27 @@
         const blob = new Blob(parts, { type: 'application/json' });
         const stamp = new Date().toISOString().slice(0, 10);
         downloadFile(`foxday-sauvegarde-${stamp}.json`, blob, 'application/json');
-        const msg = `Sauvegarde créée : ${notes.length} note${notes.length > 1 ? 's' : ''}, ${ok} image${ok > 1 ? 's' : ''} (${fmtSize(blob.size)})`
+        const msg = `Sauvegarde créée : ${notes.length} note${notes.length > 1 ? 's' : ''}${vFiles.length ? `, ${vFiles.length} fichier${vFiles.length > 1 ? 's' : ''}` : ''}, ${ok} image${ok > 1 ? 's' : ''} (${fmtSize(blob.size)})`
           + (missing ? ` — ⚠ ${missing} image${missing > 1 ? 's' : ''} introuvable${missing > 1 ? 's' : ''}` : '');
         showToast(msg);
-        return { notes: notes.length, images: ok, missing, size: blob.size };
+        return { notes: notes.length, files: vFiles.length, images: ok, missing, size: blob.size };
       }
       async function restore(file) {
         let data;
         try { data = JSON.parse(await file.text()); }
         catch (_) { showToast('Fichier illisible : ce n\'est pas un JSON valide.'); return false; }
-        let list, images = {}, counter = 0;
+        let list, images = {}, counter = 0, vFiles = null, cFolders = null;
         if (Array.isArray(data)) list = data;
-        else if (data && data.format === FORMAT && Array.isArray(data.notes)) { list = data.notes; images = data.images || {}; counter = Number(data.req_counter) || 0; }
+        else if (data && data.format === FORMAT && Array.isArray(data.notes)) {
+          list = data.notes; images = data.images || {}; counter = Number(data.req_counter) || 0;
+          if (Array.isArray(data.vaultFiles)) vFiles = data.vaultFiles;
+          if (Array.isArray(data.customFolders)) cFolders = data.customFolders;
+        }
         else { showToast('Ce fichier n\'est pas une sauvegarde Foxday.'); return false; }
         const restored = list.filter(x => x && typeof x === 'object').map(normalizeNote);
         const nImg = Object.keys(images).length;
-        const ok = confirm(`Restaurer cette sauvegarde ?\n\n• ${restored.length} note${restored.length > 1 ? 's' : ''}${nImg ? ' et ' + nImg + ' image' + (nImg > 1 ? 's' : '') : ''}\n• Elles REMPLACENT les ${notes.length} note${notes.length > 1 ? 's' : ''} actuelle${notes.length > 1 ? 's' : ''}.\n\nConseil : fais d'abord une sauvegarde de l'état actuel (💾) si tu n'es pas sûr.`);
+        const nFiles = vFiles ? vFiles.length : 0;
+        const ok = confirm(`Restaurer cette sauvegarde ?\n\n• ${restored.length} note${restored.length > 1 ? 's' : ''}${nFiles ? ', ' + nFiles + ' fichier' + (nFiles > 1 ? 's' : '') : ''}${nImg ? ' et ' + nImg + ' image' + (nImg > 1 ? 's' : '') : ''}\n• Elles REMPLACENT les ${notes.length} note${notes.length > 1 ? 's' : ''} actuelle${notes.length > 1 ? 's' : ''}.\n\nConseil : fais d'abord une sauvegarde de l'état actuel (💾) si tu n'es pas sûr.`);
         if (!ok) { showToast('Restauration annulée.'); return false; }
         let imgOk = 0, imgKo = 0;
         if (nImg) {
@@ -6970,6 +8143,8 @@
             }
           } else imgKo = nImg;
         }
+        const fOk = vFiles ? await restoreVaultFilesData(vFiles) : 0;
+        if (cFolders) { customFolders = cFolders; persistCustomFolders(); }
         resetImageCache();
         notes = restored;
         const maxReq = Math.max(0, ...notes.map(n => n.reqNum || 0));
@@ -6979,7 +8154,7 @@
         if (typeof FoxdayTerminal !== 'undefined') FoxdayTerminal.resetUndo();
         activeTagFilter = null; activePersonFilter = null;
         saveNotes();
-        showToast(`Sauvegarde restaurée : ${notes.length} notes, ${imgOk} image${imgOk > 1 ? 's' : ''}` + (imgKo ? ` — ⚠ ${imgKo} image(s) non restaurée(s)` : ''));
+        showToast(`Sauvegarde restaurée : ${notes.length} notes${fOk ? `, ${fOk} fichier${fOk > 1 ? 's' : ''}` : ''}, ${imgOk} image${imgOk > 1 ? 's' : ''}` + (imgKo ? ` — ⚠ ${imgKo} image(s) non restaurée(s)` : ''));
         return true;
       }
       async function buildPayload() {
@@ -6992,12 +8167,17 @@
           const dataUrl = await readAsDataURL(rec.blob);
           images[id] = { type: rec.type || rec.blob.type, w: rec.w || 0, h: rec.h || 0, data: dataUrl };
         }
-        return { format: FORMAT, version: 1, app: 'Foxday', updatedAt: new Date().toISOString(), req_counter: getReqCounter(), notes, images };
+        const vFiles = await collectVaultFilesData();
+        return { format: FORMAT, version: 1, app: 'Foxday', updatedAt: new Date().toISOString(), req_counter: getReqCounter(), customFolders, vaultFiles: vFiles, notes, images };
       }
       async function applyPayload(data) {
-        let list, images = {}, counter = 0;
+        let list, images = {}, counter = 0, vFiles = null, cFolders = null;
         if (Array.isArray(data)) list = data;
-        else if (data && data.format === FORMAT && Array.isArray(data.notes)) { list = data.notes; images = data.images || {}; counter = Number(data.req_counter) || 0; }
+        else if (data && data.format === FORMAT && Array.isArray(data.notes)) {
+          list = data.notes; images = data.images || {}; counter = Number(data.req_counter) || 0;
+          if (Array.isArray(data.vaultFiles)) vFiles = data.vaultFiles;
+          if (Array.isArray(data.customFolders)) cFolders = data.customFolders;
+        }
         else throw new Error('Format de sauvegarde Foxday invalide.');
         const restored = list.filter(x => x && typeof x === 'object').map(normalizeNote);
         const nImg = Object.keys(images).length;
@@ -7012,6 +8192,8 @@
             } catch (_) { /* ignoré */ }
           }
         }
+        const fOk = vFiles ? await restoreVaultFilesData(vFiles) : 0;
+        if (cFolders) { customFolders = cFolders; persistCustomFolders(); }
         resetImageCache();
         notes = restored;
         const maxReq = Math.max(0, ...notes.map(n => n.reqNum || 0));
@@ -7021,7 +8203,7 @@
         if (typeof FoxdayTerminal !== 'undefined') FoxdayTerminal.resetUndo();
         activeTagFilter = null; activePersonFilter = null;
         saveNotes();
-        return { notes: notes.length, images: imgOk };
+        return { notes: notes.length, files: fOk, images: imgOk };
       }
       return { create, restore, buildPayload, applyPayload, pick: () => restoreFileInput.click() };
     })();
@@ -9571,6 +10753,10 @@
       const fbRemember = document.getElementById('sync-fb-remember');
       const fbRulesPreview = document.getElementById('sync-fb-rules-preview');
       const fbCopyRules = document.getElementById('sync-fb-copy-rules');
+      const fbQuotaVal = document.getElementById('sync-fb-quota-val');
+      const fbQuotaTrack = document.getElementById('sync-fb-quota-track');
+      const fbQuotaFill = document.getElementById('sync-fb-quota-fill');
+      const fbQuotaMeta = document.getElementById('sync-fb-quota-meta');
       const shUrl = document.getElementById('sync-sh-url');
       const shAuth = document.getElementById('sync-sh-auth');
       const shBasicWrap = document.getElementById('sync-sh-basic-wrap');
@@ -9655,6 +10841,34 @@
         lastRulesText = txt;
         fbRulesPreview.textContent = txt;
       }
+      async function updateFbQuota() {
+        const COMFORT_MAX = 10 * 1024 * 1024; // 10 Mo recommandés pour une synchro fluide
+        const SPARK_MAX = 1024 * 1024 * 1024; // 1 Go plan gratuit Firebase Spark
+        const notesBytes = new TextEncoder().encode(JSON.stringify(notes)).length;
+        const imgIds = new Set();
+        notes.forEach(n => (n.blocks || []).forEach(b => { if (b.type === 'image' && b.id) imgIds.add(b.id); }));
+        let rawImgBytes = 0;
+        let imgCount = 0;
+        for (const id of imgIds) {
+          try {
+            const rec = await ImgStore.get(id);
+            if (rec && rec.blob) { rawImgBytes += rec.blob.size; imgCount++; }
+          } catch (_) { /* ignoré */ }
+        }
+        const rawFileBytes = vaultFiles.reduce((s, f) => s + (Number(f.size) || 0), 0);
+        const fileCount = vaultFiles.length;
+        // Estimation du poids réel envoyé (JSON + base64 images/fichiers + chiffrement AES-256 base64)
+        const estBytes = Math.round(notesBytes * 1.35 + (rawImgBytes + rawFileBytes) * 1.78);
+        const pctComfort = Math.min(100, (estBytes / COMFORT_MAX) * 100);
+        const pctSpark = (estBytes / SPARK_MAX) * 100;
+        fbQuotaVal.textContent = `${fmtSize(estBytes)} / 10 Mo confort (max gratuit : 1 Go)`;
+        fbQuotaFill.style.width = estBytes > 0 ? Math.max(1.5, pctComfort).toFixed(1) + '%' : '0%';
+        fbQuotaFill.classList.toggle('warn', pctComfort >= 50 && pctComfort < 80);
+        fbQuotaFill.classList.toggle('danger', pctComfort >= 80);
+        fbQuotaTrack.setAttribute('aria-valuenow', String(Math.round(pctComfort)));
+        const sparkLabel = pctSpark < 0.01 ? '< 0,01 %' : pctSpark.toFixed(2).replace('.', ',') + ' %';
+        fbQuotaMeta.innerHTML = `<span>${notes.length} note${notes.length > 1 ? 's' : ''} · ${fileCount} fichier${fileCount > 1 ? 's' : ''} · ${imgCount} image${imgCount > 1 ? 's' : ''}</span><span>${pctComfort.toFixed(1).replace('.', ',')} % confort · ${sparkLabel} de 1 Go</span>`;
+      }
 
       function loadCfg() {
         try { return JSON.parse(localStorage.getItem(CFG_KEY) || 'null'); }
@@ -9694,6 +10908,7 @@
         });
         Object.keys(panels).forEach(k => { panels[k].hidden = k !== p; });
         setFeedback('');
+        if (p === 'firebase') updateFbQuota();
       }
       function updateShAuthFields() {
         shBasicWrap.hidden = shAuth.value !== 'basic';
@@ -10035,6 +11250,7 @@
         setFeedback('');
         fillFormFromCfg();
         updateUI();
+        if (selectedProvider === 'firebase') updateFbQuota();
         modal.showModal();
       });
       closeBtn.addEventListener('click', () => modal.close());
