@@ -15,6 +15,7 @@ Application web autonome en un seul fichier HTML (`index.html`) combinant calend
 - **Compil par mission** : lecture continue et chronologique de toutes les notes d'un même `#tag` avec export.
 - **Statistiques** : répartition du temps par tag (jour, semaine, mois, année, période sélectionnée ou total).
 - **Sauvegarde & export** : export `.txt`, `.json`, sauvegarde complète (notes + images) et restauration locale.
+- **Synchronisation multi-appareils (`☁ Login`)** : 3 options au choix selon tes besoins — **Propre cloud** (GitHub Gist privé), **Firebase** (Realtime Database) ou **Auto-hébergement** (WebDAV / REST). Sans connexion, tout reste 100 % local.
 - **Confort d'utilisation** : thèmes clair et sombre, raccourcis clavier (`Alt + H` pour afficher l'aide), terminal IA intégré (`Alt + I`).
 
 ## 🚀 Utilisation locale

@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="fr">
 <head>
   <meta charset="UTF-8">
@@ -2055,6 +2055,95 @@
       .cp-img img { max-width: 100%; max-height: min(60vh, 520px); border-radius: 6px; background: #ffffff; cursor: zoom-in; }
       .cp-img img[hidden] { display: none; }
       .cp-empty-doc { color: var(--muted); text-align: center; padding: 2rem 0; }
+
+      /* Connexion & Synchronisation multi-appareils */
+      #sync-login-btn { display: inline-flex; align-items: center; gap: 0.4rem; }
+      #sync-login-btn .sync-dot {
+        width: 8px; height: 8px; border-radius: 50%; background: var(--muted); opacity: 0.55; flex-shrink: 0;
+      }
+      #sync-login-btn.is-connected .sync-dot { background: #22c55e; opacity: 1; box-shadow: 0 0 0 3px rgba(34, 197, 94, 0.22); }
+      #sync-login-btn.is-syncing .sync-dot { background: var(--accent); opacity: 1; animation: syncPulse 0.9s infinite alternate; }
+      @keyframes syncPulse { from { transform: scale(0.85); opacity: 0.6; } to { transform: scale(1.25); opacity: 1; } }
+
+      #sync-modal {
+        max-width: 680px; width: calc(100% - 2rem); border: 1px solid var(--border);
+        border-radius: 16px; padding: 1.35rem 1.5rem; background: var(--surface); color: var(--text);
+        box-shadow: var(--shadow);
+      }
+      #sync-modal::backdrop { background: rgba(15, 23, 42, 0.52); backdrop-filter: blur(2px); }
+      .sync-connected-bar {
+        display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.75rem;
+        margin: 1rem 0; padding: 0.85rem 1rem; border-radius: 12px;
+        background: var(--done-bg); color: var(--done-text); border: 1px solid rgba(34, 197, 94, 0.3);
+      }
+      .sync-connected-bar[hidden] { display: none; }
+      .sync-connected-info { display: flex; flex-direction: column; gap: 0.15rem; font-size: 0.88rem; }
+      .sync-connected-info strong { font-size: 0.95rem; }
+      .sync-connected-actions { display: flex; flex-wrap: wrap; gap: 0.45rem; align-items: center; }
+      .sync-auto-label {
+        display: inline-flex; align-items: center; gap: 0.35rem; font-size: 0.8rem; cursor: pointer;
+        color: var(--text); margin-right: 0.25rem;
+      }
+      .sync-cards {
+        display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.75rem; margin: 1rem 0;
+      }
+      @media (max-width: 640px) { .sync-cards { grid-template-columns: 1fr; } }
+      .sync-card {
+        display: flex; flex-direction: column; align-items: flex-start; text-align: left; gap: 0.35rem;
+        padding: 0.85rem; border-radius: 12px; border: 1.5px solid var(--border);
+        background: var(--surface-subtle); color: var(--text); cursor: pointer;
+        transition: border-color 0.15s, background 0.15s, transform 0.12s;
+      }
+      .sync-card:hover { border-color: var(--accent); background: var(--surface-hover); }
+      .sync-card.active {
+        border-color: var(--accent); background: var(--accent-soft);
+        box-shadow: 0 0 0 2px var(--accent-soft);
+      }
+      .sync-card-icon { font-size: 1.35rem; line-height: 1; }
+      .sync-card-title { font-weight: 700; font-size: 0.92rem; }
+      .sync-card-desc { font-size: 0.78rem; color: var(--muted); line-height: 1.4; }
+      .sync-card-badge {
+        margin-top: auto; padding: 0.12rem 0.45rem; border-radius: 999px; font-size: 0.7rem; font-weight: 600;
+        background: var(--tag-bg); color: var(--tag-text); border: 1px solid var(--tag-border);
+      }
+      .sync-panel {
+        border: 1px solid var(--border); border-radius: 12px; padding: 1rem 1.1rem;
+        background: var(--surface-subtle); margin-bottom: 0.9rem;
+      }
+      .sync-panel[hidden] { display: none; }
+      .sync-guide {
+        margin: 0 0 0.85rem; padding: 0.7rem 0.85rem; border-radius: 10px;
+        background: var(--surface); border: 1px solid var(--border); font-size: 0.82rem; line-height: 1.5;
+        color: var(--muted);
+      }
+      .sync-guide strong { color: var(--text); }
+      .sync-guide ol { margin: 0.35rem 0 0; padding-left: 1.15rem; }
+      .sync-guide li { margin: 0.18rem 0; }
+      .sync-guide a { color: var(--accent); text-decoration: underline; }
+      .sync-field { display: flex; flex-direction: column; gap: 0.3rem; margin-bottom: 0.7rem; }
+      .sync-field:last-child { margin-bottom: 0; }
+      .sync-field label { font-size: 0.8rem; font-weight: 600; color: var(--text); }
+      .sync-field input, .sync-field select {
+        width: 100%; padding: 0.52rem 0.7rem; border-radius: 8px;
+        border: 1px solid var(--border); background: var(--surface); color: var(--text); font-size: 0.86rem;
+      }
+      .sync-field small { font-size: 0.75rem; color: var(--muted); }
+      .sync-row { display: grid; grid-template-columns: 1fr 1fr; gap: 0.65rem; }
+      @media (max-width: 540px) { .sync-row { grid-template-columns: 1fr; } }
+      .sync-inline { display: flex; gap: 0.45rem; align-items: center; }
+      .sync-inline input { flex: 1; }
+      .sync-feedback {
+        margin: 0.5rem 0 0.75rem; padding: 0.6rem 0.8rem; border-radius: 8px; font-size: 0.82rem;
+        background: var(--surface-hover); color: var(--text); border: 1px solid var(--border);
+      }
+      .sync-feedback[hidden] { display: none; }
+      .sync-feedback.is-error { background: rgba(239, 68, 68, 0.12); color: #dc2626; border-color: rgba(239, 68, 68, 0.35); }
+      .sync-feedback.is-ok { background: var(--done-bg); color: var(--done-text); border-color: rgba(34, 197, 94, 0.35); }
+      .sync-footer {
+        display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.6rem;
+        margin-top: 0.6rem;
+      }
+      .sync-footer-note { font-size: 0.76rem; color: var(--muted); }
     </style>
 </head>
 <body>
@@ -2078,6 +2167,7 @@
             <button type="button" id="view-compil-btn" role="tab" aria-selected="false" title="Compil : toutes les notes d'une mission en continu (Alt + V)">📚 Compil</button>
         </div>
       <button type="button" class="btn-secondary" id="term-open-btn" title="Terminal IA (Alt + I)">⌨ Terminal</button>
+      <button type="button" class="btn-secondary" id="sync-login-btn" title="Connexion & synchronisation multi-appareils"><span class="sync-dot" aria-hidden="true"></span><span id="sync-login-label">☁ Login</span></button>
       <button type="button" class="btn-secondary" id="theme-toggle-btn" title="Changer de thème">🌙 Mode sombre</button>
       <button type="button" class="btn-secondary" id="export-txt-btn">Export .txt</button>
       <button type="button" class="btn-secondary" id="export-json-btn" title="Notes seules (sans le contenu des images)">Export .json</button>
@@ -2286,6 +2376,157 @@
         <div id="st-body"></div>
       </section>
   </div>
+
+  <!-- Modale Connexion & Synchronisation -->
+  <dialog id="sync-modal" aria-labelledby="sync-modal-title">
+    <div class="modal-header">
+      <div>
+        <h2 id="sync-modal-title">Connexion &amp; Synchronisation</h2>
+        <p>Choisis comment synchroniser ton agenda entre tes appareils. Sans connexion, tout reste 100 % local.</p>
+      </div>
+      <button type="button" class="close-btn" id="sync-close-btn" aria-label="Fermer">✕</button>
+    </div>
+
+    <div class="sync-connected-bar" id="sync-connected-bar" hidden>
+      <div class="sync-connected-info">
+        <strong id="sync-status-label">Connecté</strong>
+        <span id="sync-status-meta"></span>
+      </div>
+      <div class="sync-connected-actions">
+        <label class="sync-auto-label" title="Envoyer automatiquement après chaque modification">
+          <input type="checkbox" id="sync-auto-chk" checked> Synchro auto
+        </label>
+        <button type="button" class="btn-secondary" id="sync-pull-btn" title="Récupérer la version distante">⬇ Récupérer</button>
+        <button type="button" class="btn-secondary" id="sync-push-btn" title="Envoyer la version locale">⬆ Envoyer</button>
+        <button type="button" class="btn-secondary" id="sync-disconnect-btn">Déconnexion</button>
+      </div>
+    </div>
+
+    <div class="sync-cards" role="tablist" aria-label="Choisir une méthode de synchronisation">
+      <button type="button" class="sync-card active" data-sync-provider="cloud" role="tab" aria-selected="true">
+        <span class="sync-card-icon">☁️</span>
+        <span class="sync-card-title">Propre cloud</span>
+        <span class="sync-card-desc">Stocke tes notes dans un Gist privé sur ton compte GitHub. Zéro serveur à installer.</span>
+        <span class="sync-card-badge">Le plus simple</span>
+      </button>
+      <button type="button" class="sync-card" data-sync-provider="firebase" role="tab" aria-selected="false">
+        <span class="sync-card-icon">🔥</span>
+        <span class="sync-card-title">Firebase</span>
+        <span class="sync-card-desc">Base cloud Google gratuite (Realtime Database) pour synchroniser PC et mobile rapidement.</span>
+        <span class="sync-card-badge">Cloud Google</span>
+      </button>
+      <button type="button" class="sync-card" data-sync-provider="selfhost" role="tab" aria-selected="false">
+        <span class="sync-card-icon">🏠</span>
+        <span class="sync-card-title">Auto-hébergement</span>
+        <span class="sync-card-desc">Connecte ton propre serveur, NAS (Nextcloud / WebDAV) ou une API REST personnelle.</span>
+        <span class="sync-card-badge">100 % indépendant</span>
+      </button>
+    </div>
+
+    <form id="sync-form">
+      <!-- 1. Propre cloud : GitHub Gist privé -->
+      <div class="sync-panel" id="sync-panel-cloud">
+        <div class="sync-guide">
+          <strong>Comment faire en 2 étapes (gratuit) :</strong>
+          <ol>
+            <li>Crée un token sur <a href="https://github.com/settings/tokens/new?scopes=gist&description=Foxday-Agenda" target="_blank" rel="noopener">GitHub → New personal access token</a> en cochant uniquement la case <strong>gist</strong>.</li>
+            <li>Colle le token ci-dessous et clique sur <strong>Se connecter</strong>. Un Gist privé est créé automatiquement ; copie son ID pour le coller sur tes autres appareils.</li>
+          </ol>
+        </div>
+        <div class="sync-field">
+          <label for="sync-gh-token">Token GitHub (scope <code>gist</code>)</label>
+          <input type="password" id="sync-gh-token" placeholder="ghp_xxxxxxxxxxxxxxxxxxxx" autocomplete="off">
+        </div>
+        <div class="sync-field">
+          <label for="sync-gh-gist-id">ID du Gist (optionnel sur le 1er appareil)</label>
+          <div class="sync-inline">
+            <input type="text" id="sync-gh-gist-id" placeholder="Laisse vide pour créer automatiquement" autocomplete="off">
+            <button type="button" class="btn-secondary" id="sync-gh-copy-id" title="Copier l'ID du Gist">📋 Copier</button>
+          </div>
+          <small>Sur ton téléphone ou un autre PC, colle le même token et cet ID pour retrouver ton agenda.</small>
+        </div>
+      </div>
+
+      <!-- 2. Firebase Realtime Database -->
+      <div class="sync-panel" id="sync-panel-firebase" hidden>
+        <div class="sync-guide">
+          <strong>Comment faire en 2 étapes (plan gratuit Spark) :</strong>
+          <ol>
+            <li>Sur <a href="https://console.firebase.google.com/" target="_blank" rel="noopener">console.firebase.google.com</a>, crée un projet puis active <strong>Realtime Database</strong>.</li>
+            <li>Copie l'URL de la base ci-dessous. <em>(Optionnel : si tu actives l'authentification Email/Mot de passe, ajoute aussi la clé API Web et ton compte.)</em></li>
+          </ol>
+        </div>
+        <div class="sync-field">
+          <label for="sync-fb-url">URL de la Realtime Database</label>
+          <input type="url" id="sync-fb-url" placeholder="https://mon-projet-default-rtdb.europe-west1.firebasedatabase.app" autocomplete="off">
+        </div>
+        <div class="sync-row">
+          <div class="sync-field">
+            <label for="sync-fb-slot">Nom de l'agenda</label>
+            <input type="text" id="sync-fb-slot" value="foxday" placeholder="foxday" autocomplete="off">
+          </div>
+          <div class="sync-field">
+            <label for="sync-fb-apikey">Clé API Web (optionnel)</label>
+            <input type="password" id="sync-fb-apikey" placeholder="AIzaSy... (si Auth activée)" autocomplete="off">
+          </div>
+        </div>
+        <div class="sync-row" id="sync-fb-auth-row">
+          <div class="sync-field">
+            <label for="sync-fb-email">Email Firebase (optionnel)</label>
+            <input type="email" id="sync-fb-email" placeholder="moi@exemple.fr" autocomplete="username">
+          </div>
+          <div class="sync-field">
+            <label for="sync-fb-pass">Mot de passe (optionnel)</label>
+            <input type="password" id="sync-fb-pass" placeholder="••••••••" autocomplete="current-password">
+          </div>
+        </div>
+      </div>
+
+      <!-- 3. Auto-hébergement (WebDAV / REST) -->
+      <div class="sync-panel" id="sync-panel-selfhost" hidden>
+        <div class="sync-guide">
+          <strong>Comment faire avec ton serveur / NAS :</strong>
+          <ol>
+            <li>Indique l'URL d'un fichier JSON accessible en <strong>GET</strong> et <strong>PUT</strong> (ex. Nextcloud WebDAV : <code>https://mon-cloud.fr/remote.php/dav/files/moi/foxday.json</code> ou ton API perso).</li>
+            <li>Vérifie que ton serveur autorise les requêtes CORS depuis ce site si besoin.</li>
+          </ol>
+        </div>
+        <div class="sync-field">
+          <label for="sync-sh-url">URL du fichier / endpoint (GET &amp; PUT)</label>
+          <input type="url" id="sync-sh-url" placeholder="https://mon-serveur.fr/foxday.json" autocomplete="off">
+        </div>
+        <div class="sync-field">
+          <label for="sync-sh-auth">Authentification</label>
+          <select id="sync-sh-auth">
+            <option value="none">Aucune</option>
+            <option value="basic">Utilisateur + Mot de passe (Basic Auth / WebDAV)</option>
+            <option value="bearer">Token (Authorization: Bearer)</option>
+          </select>
+        </div>
+        <div class="sync-row" id="sync-sh-basic-wrap" hidden>
+          <div class="sync-field">
+            <label for="sync-sh-user">Utilisateur</label>
+            <input type="text" id="sync-sh-user" autocomplete="username">
+          </div>
+          <div class="sync-field">
+            <label for="sync-sh-pass">Mot de passe / App password</label>
+            <input type="password" id="sync-sh-pass" autocomplete="current-password">
+          </div>
+        </div>
+        <div class="sync-field" id="sync-sh-bearer-wrap" hidden>
+          <label for="sync-sh-token">Token Bearer</label>
+          <input type="password" id="sync-sh-token" placeholder="mon-token-secret" autocomplete="off">
+        </div>
+      </div>
+
+      <div class="sync-feedback" id="sync-feedback" hidden></div>
+
+      <div class="sync-footer">
+        <span class="sync-footer-note">Les identifiants restent enregistrés uniquement dans ce navigateur.</span>
+        <button type="submit" id="sync-connect-btn">Se connecter &amp; synchroniser</button>
+      </div>
+    </form>
+  </dialog>
 
   <!-- Aide raccourcis clavier -->
   <dialog id="shortcuts-modal">
@@ -3123,6 +3364,7 @@
     function saveNotes() {
       persistNotes();
       renderAll();
+      if (typeof FoxdaySync !== 'undefined') FoxdaySync.onLocalChange();
     }
 
     function toggleTaskStatus(noteId) {
@@ -6382,7 +6624,48 @@
         showToast(`Sauvegarde restaurée : ${notes.length} notes, ${imgOk} image${imgOk > 1 ? 's' : ''}` + (imgKo ? ` — ⚠ ${imgKo} image(s) non restaurée(s)` : ''));
         return true;
       }
-      return { create, restore, pick: () => restoreFileInput.click() };
+      async function buildPayload() {
+        const ids = usedImageIds(notes);
+        const images = {};
+        for (const id of ids) {
+          let rec = null;
+          try { rec = await ImgStore.get(id); } catch (_) { rec = null; }
+          if (!rec || !rec.blob) continue;
+          const dataUrl = await readAsDataURL(rec.blob);
+          images[id] = { type: rec.type || rec.blob.type, w: rec.w || 0, h: rec.h || 0, data: dataUrl };
+        }
+        return { format: FORMAT, version: 1, app: 'Foxday', updatedAt: new Date().toISOString(), req_counter: getReqCounter(), notes, images };
+      }
+      async function applyPayload(data) {
+        let list, images = {}, counter = 0;
+        if (Array.isArray(data)) list = data;
+        else if (data && data.format === FORMAT && Array.isArray(data.notes)) { list = data.notes; images = data.images || {}; counter = Number(data.req_counter) || 0; }
+        else throw new Error('Format de sauvegarde Foxday invalide.');
+        const restored = list.filter(x => x && typeof x === 'object').map(normalizeNote);
+        const nImg = Object.keys(images).length;
+        let imgOk = 0;
+        if (nImg && await ImgStore.check()) {
+          await ImgStore.clear();
+          for (const id of Object.keys(images)) {
+            try {
+              const im = images[id];
+              await ImgStore.put(id, { blob: dataUrlToBlob(im.data), w: im.w || 0, h: im.h || 0, type: im.type || '', created: Date.now() });
+              imgOk++;
+            } catch (_) { /* ignoré */ }
+          }
+        }
+        resetImageCache();
+        notes = restored;
+        const maxReq = Math.max(0, ...notes.map(n => n.reqNum || 0));
+        localStorage.setItem('foxday_req_counter', String(Math.max(counter, maxReq)));
+        migrateReqNumbers();
+        try { localStorage.removeItem('foxday_undo'); } catch (_) { /* facultatif */ }
+        if (typeof FoxdayTerminal !== 'undefined') FoxdayTerminal.resetUndo();
+        activeTagFilter = null; activePersonFilter = null;
+        saveNotes();
+        return { notes: notes.length, images: imgOk };
+      }
+      return { create, restore, buildPayload, applyPayload, pick: () => restoreFileInput.click() };
     })();
     document.getElementById('backup-btn').addEventListener('click', () => { FoxdayBackup.create().catch(e => showToast('Sauvegarde impossible : ' + (e && e.message ? e.message : e))); });
     document.getElementById('restore-btn').addEventListener('click', () => FoxdayBackup.pick());
@@ -8889,6 +9172,440 @@
     });
     compilDialog.addEventListener('cancel', (e) => { e.preventDefault(); closeCompil(); });
     compilDialog.addEventListener('close', () => { compilTag = null; if (currentView === 'compil') renderCompil(); });
+
+    // ---------------------------------------------------------- Connexion & Synchronisation multi-appareils
+    const FoxdaySync = (function () {
+      const CFG_KEY = 'foxday_sync_cfg';
+      const GIST_FILE = 'foxday-agenda.json';
+      const PROVIDER_NAMES = {
+        cloud: 'Propre cloud (GitHub Gist)',
+        firebase: 'Firebase',
+        selfhost: 'Auto-hébergement'
+      };
+      const SHORT_NAMES = { cloud: 'Cloud', firebase: 'Firebase', selfhost: 'Perso' };
+
+      const modal = document.getElementById('sync-modal');
+      const loginBtn = document.getElementById('sync-login-btn');
+      const loginLabel = document.getElementById('sync-login-label');
+      const closeBtn = document.getElementById('sync-close-btn');
+      const form = document.getElementById('sync-form');
+      const connectBtn = document.getElementById('sync-connect-btn');
+      const feedbackEl = document.getElementById('sync-feedback');
+      const connectedBar = document.getElementById('sync-connected-bar');
+      const statusLabel = document.getElementById('sync-status-label');
+      const statusMeta = document.getElementById('sync-status-meta');
+      const autoChk = document.getElementById('sync-auto-chk');
+      const pushBtn = document.getElementById('sync-push-btn');
+      const pullBtn = document.getElementById('sync-pull-btn');
+      const disconnectBtn = document.getElementById('sync-disconnect-btn');
+      const cards = Array.from(document.querySelectorAll('.sync-card'));
+      const panels = {
+        cloud: document.getElementById('sync-panel-cloud'),
+        firebase: document.getElementById('sync-panel-firebase'),
+        selfhost: document.getElementById('sync-panel-selfhost')
+      };
+
+      const ghToken = document.getElementById('sync-gh-token');
+      const ghGistId = document.getElementById('sync-gh-gist-id');
+      const ghCopyId = document.getElementById('sync-gh-copy-id');
+      const fbUrl = document.getElementById('sync-fb-url');
+      const fbSlot = document.getElementById('sync-fb-slot');
+      const fbApiKey = document.getElementById('sync-fb-apikey');
+      const fbEmail = document.getElementById('sync-fb-email');
+      const fbPass = document.getElementById('sync-fb-pass');
+      const shUrl = document.getElementById('sync-sh-url');
+      const shAuth = document.getElementById('sync-sh-auth');
+      const shBasicWrap = document.getElementById('sync-sh-basic-wrap');
+      const shBearerWrap = document.getElementById('sync-sh-bearer-wrap');
+      const shUser = document.getElementById('sync-sh-user');
+      const shPass = document.getElementById('sync-sh-pass');
+      const shToken = document.getElementById('sync-sh-token');
+
+      let cfg = loadCfg();
+      let selectedProvider = (cfg && cfg.provider) || 'cloud';
+      let isApplyingRemote = false;
+      let isSyncing = false;
+      let autoTimer = null;
+      let fbTokenCache = { token: '', exp: 0 };
+
+      function loadCfg() {
+        try { return JSON.parse(localStorage.getItem(CFG_KEY) || 'null'); }
+        catch (_) { return null; }
+      }
+      function saveCfg(next) {
+        cfg = next;
+        if (cfg) localStorage.setItem(CFG_KEY, JSON.stringify(cfg));
+        else localStorage.removeItem(CFG_KEY);
+        updateUI();
+      }
+      function setFeedback(msg, kind) {
+        if (!msg) { feedbackEl.hidden = true; feedbackEl.textContent = ''; feedbackEl.className = 'sync-feedback'; return; }
+        feedbackEl.hidden = false;
+        feedbackEl.textContent = msg;
+        feedbackEl.className = 'sync-feedback' + (kind === 'error' ? ' is-error' : kind === 'ok' ? ' is-ok' : '');
+      }
+      function selectProvider(p) {
+        selectedProvider = p;
+        cards.forEach(c => {
+          const active = c.dataset.syncProvider === p;
+          c.classList.toggle('active', active);
+          c.setAttribute('aria-selected', active ? 'true' : 'false');
+        });
+        Object.keys(panels).forEach(k => { panels[k].hidden = k !== p; });
+        setFeedback('');
+      }
+      function updateShAuthFields() {
+        shBasicWrap.hidden = shAuth.value !== 'basic';
+        shBearerWrap.hidden = shAuth.value !== 'bearer';
+      }
+      function formatTime(iso) {
+        if (!iso) return 'jamais';
+        try {
+          return new Date(iso).toLocaleString('fr-FR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' });
+        } catch (_) { return iso; }
+      }
+      function updateUI() {
+        loginBtn.classList.toggle('is-connected', !!cfg);
+        loginBtn.classList.toggle('is-syncing', isSyncing);
+        if (cfg) {
+          loginLabel.textContent = isSyncing ? '☁ Synchro…' : '☁ ' + (SHORT_NAMES[cfg.provider] || 'Connecté');
+          loginBtn.title = `Connecté (${PROVIDER_NAMES[cfg.provider] || cfg.provider}) · Dernière synchro : ${formatTime(cfg.lastSync)}`;
+          connectedBar.hidden = false;
+          statusLabel.textContent = 'Connecté · ' + (PROVIDER_NAMES[cfg.provider] || cfg.provider);
+          statusMeta.textContent = 'Dernière synchro : ' + formatTime(cfg.lastSync);
+          autoChk.checked = cfg.autoSync !== false;
+          connectBtn.textContent = 'Mettre à jour & synchroniser';
+        } else {
+          loginLabel.textContent = '☁ Login';
+          loginBtn.title = 'Connexion & synchronisation multi-appareils';
+          connectedBar.hidden = true;
+          connectBtn.textContent = 'Se connecter & synchroniser';
+        }
+      }
+      function fillFormFromCfg() {
+        if (!cfg) return;
+        selectProvider(cfg.provider || 'cloud');
+        if (cfg.provider === 'cloud') {
+          ghToken.value = cfg.token || '';
+          ghGistId.value = cfg.gistId || '';
+        } else if (cfg.provider === 'firebase') {
+          fbUrl.value = cfg.url || '';
+          fbSlot.value = cfg.slot || 'foxday';
+          fbApiKey.value = cfg.apiKey || '';
+          fbEmail.value = cfg.email || '';
+          fbPass.value = cfg.pass || '';
+        } else if (cfg.provider === 'selfhost') {
+          shUrl.value = cfg.url || '';
+          shAuth.value = cfg.auth || 'none';
+          shUser.value = cfg.user || '';
+          shPass.value = cfg.pass || '';
+          shToken.value = cfg.token || '';
+          updateShAuthFields();
+        }
+      }
+
+      // ---- Adaptateur 1 : GitHub Gist privé
+      async function ghPull(c) {
+        if (!c.gistId) return null;
+        const r = await fetch('https://api.github.com/gists/' + encodeURIComponent(c.gistId), {
+          headers: { 'Authorization': 'Bearer ' + c.token, 'Accept': 'application/vnd.github+json' }
+        });
+        if (!r.ok) throw new Error('GitHub (' + r.status + ') : vérifie ton token et l\'ID du Gist.');
+        const data = await r.json();
+        const file = data.files && (data.files[GIST_FILE] || Object.values(data.files)[0]);
+        if (!file) return null;
+        let text = file.content || '';
+        if (file.truncated && file.raw_url) {
+          const rr = await fetch(file.raw_url);
+          if (rr.ok) text = await rr.text();
+        }
+        return text ? JSON.parse(text) : null;
+      }
+      async function ghPush(c, payload) {
+        const content = JSON.stringify(payload);
+        if (!c.gistId) {
+          const r = await fetch('https://api.github.com/gists', {
+            method: 'POST',
+            headers: {
+              'Authorization': 'Bearer ' + c.token,
+              'Accept': 'application/vnd.github+json',
+              'Content-Type': 'application/json'
+            },
+            body: JSON.stringify({
+              description: 'Foxday Agenda — Sauvegarde synchronisée',
+              public: false,
+              files: { [GIST_FILE]: { content } }
+            })
+          });
+          if (!r.ok) throw new Error('Création du Gist impossible (' + r.status + ') : vérifie que le token a le droit "gist".');
+          const created = await r.json();
+          c.gistId = created.id;
+          ghGistId.value = created.id;
+        } else {
+          const r = await fetch('https://api.github.com/gists/' + encodeURIComponent(c.gistId), {
+            method: 'PATCH',
+            headers: {
+              'Authorization': 'Bearer ' + c.token,
+              'Accept': 'application/vnd.github+json',
+              'Content-Type': 'application/json'
+            },
+            body: JSON.stringify({ files: { [GIST_FILE]: { content } } })
+          });
+          if (!r.ok) throw new Error('Envoi GitHub impossible (' + r.status + ').');
+        }
+      }
+
+      // ---- Adaptateur 2 : Firebase Realtime Database (REST)
+      async function fbGetAuthToken(c) {
+        if (!c.apiKey || !c.email || !c.pass) return '';
+        if (fbTokenCache.token && Date.now() < fbTokenCache.exp) return fbTokenCache.token;
+        const r = await fetch('https://identitytoolkit.googleapis.com/v1/accounts:signInWithPassword?key=' + encodeURIComponent(c.apiKey), {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ email: c.email, password: c.pass, returnSecureToken: true })
+        });
+        const j = await r.json().catch(() => ({}));
+        if (!r.ok || !j.idToken) throw new Error('Connexion Firebase refusée : ' + ((j.error && j.error.message) || r.status));
+        fbTokenCache = { token: j.idToken, exp: Date.now() + ((Number(j.expiresIn) || 3600) - 60) * 1000 };
+        return j.idToken;
+      }
+      function fbEndpoint(c, token) {
+        const base = c.url.replace(/\/+$/, '');
+        const slot = encodeURIComponent((c.slot || 'foxday').trim() || 'foxday');
+        return `${base}/foxday_sync/${slot}.json` + (token ? `?auth=${encodeURIComponent(token)}` : '');
+      }
+      async function fbPull(c) {
+        const token = await fbGetAuthToken(c);
+        const r = await fetch(fbEndpoint(c, token));
+        if (!r.ok) throw new Error('Lecture Firebase impossible (' + r.status + ') : vérifie l\'URL et les règles de la base.');
+        const data = await r.json();
+        return data && typeof data === 'object' ? data : null;
+      }
+      async function fbPush(c, payload) {
+        const token = await fbGetAuthToken(c);
+        const r = await fetch(fbEndpoint(c, token), {
+          method: 'PUT',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload)
+        });
+        if (!r.ok) throw new Error('Écriture Firebase impossible (' + r.status + ') : vérifie les règles de la base.');
+      }
+
+      // ---- Adaptateur 3 : Auto-hébergement (WebDAV / REST GET & PUT)
+      function shHeaders(c, isPut) {
+        const h = {};
+        if (isPut) h['Content-Type'] = 'application/json';
+        if (c.auth === 'basic' && c.user) h['Authorization'] = 'Basic ' + btoa(unescape(encodeURIComponent(c.user + ':' + (c.pass || ''))));
+        else if (c.auth === 'bearer' && c.token) h['Authorization'] = 'Bearer ' + c.token;
+        return h;
+      }
+      async function shPull(c) {
+        const r = await fetch(c.url, { method: 'GET', headers: shHeaders(c, false) });
+        if (r.status === 404) return null;
+        if (!r.ok) throw new Error('Serveur (' + r.status + ') : vérifie l\'URL, les identifiants ou CORS.');
+        const text = await r.text();
+        return text.trim() ? JSON.parse(text) : null;
+      }
+      async function shPush(c, payload) {
+        const r = await fetch(c.url, {
+          method: 'PUT',
+          headers: shHeaders(c, true),
+          body: JSON.stringify(payload)
+        });
+        if (!r.ok) throw new Error('Envoi serveur refusé (' + r.status + ') : vérifie les droits PUT ou CORS.');
+      }
+
+      async function remotePull(c) {
+        if (c.provider === 'cloud') return ghPull(c);
+        if (c.provider === 'firebase') return fbPull(c);
+        if (c.provider === 'selfhost') return shPull(c);
+        throw new Error('Mode de synchronisation inconnu.');
+      }
+      async function remotePush(c, payload) {
+        if (c.provider === 'cloud') return ghPush(c, payload);
+        if (c.provider === 'firebase') return fbPush(c, payload);
+        if (c.provider === 'selfhost') return shPush(c, payload);
+        throw new Error('Mode de synchronisation inconnu.');
+      }
+
+      async function pushNow(silent) {
+        if (!cfg || isSyncing) return;
+        isSyncing = true; updateUI();
+        try {
+          const payload = await FoxdayBackup.buildPayload();
+          await remotePush(cfg, payload);
+          cfg.lastSync = new Date().toISOString();
+          saveCfg(cfg);
+          if (!silent) {
+            setFeedback(`Envoyé avec succès (${payload.notes.length} note${payload.notes.length > 1 ? 's' : ''}).`, 'ok');
+            showToast('☁ Agenda synchronisé vers le serveur');
+          }
+        } catch (err) {
+          const m = err && err.message ? err.message : String(err);
+          setFeedback(m, 'error');
+          if (!silent) showToast('⚠ Synchro échouée : ' + m);
+        } finally {
+          isSyncing = false; updateUI();
+        }
+      }
+
+      async function pullNow(confirmOverwrite) {
+        if (!cfg || isSyncing) return;
+        isSyncing = true; updateUI();
+        try {
+          const remote = await remotePull(cfg);
+          if (!remote || !Array.isArray(remote.notes)) {
+            setFeedback('Aucune donnée trouvée à distance pour le moment.', '');
+            showToast('Aucune sauvegarde distante trouvée.');
+            return;
+          }
+          if (confirmOverwrite && notes.length > 0) {
+            const ok = confirm(`Récupérer la version distante (${remote.notes.length} note${remote.notes.length > 1 ? 's' : ''}) ?\n\nElle remplacera les ${notes.length} note${notes.length > 1 ? 's' : ''} locales.`);
+            if (!ok) { setFeedback('Récupération annulée.', ''); return; }
+          }
+          isApplyingRemote = true;
+          try {
+            const res = await FoxdayBackup.applyPayload(remote);
+            cfg.lastSync = new Date().toISOString();
+            saveCfg(cfg);
+            setFeedback(`Récupéré : ${res.notes} note${res.notes > 1 ? 's' : ''}.`, 'ok');
+            showToast(`☁ Agenda récupéré (${res.notes} note${res.notes > 1 ? 's' : ''})`);
+          } finally {
+            isApplyingRemote = false;
+          }
+        } catch (err) {
+          const m = err && err.message ? err.message : String(err);
+          setFeedback(m, 'error');
+          showToast('⚠ Récupération échouée : ' + m);
+        } finally {
+          isSyncing = false; updateUI();
+        }
+      }
+
+      function readFormConfig() {
+        const autoSync = cfg ? cfg.autoSync !== false : true;
+        if (selectedProvider === 'cloud') {
+          const token = ghToken.value.trim();
+          if (!token) throw new Error('Merci de coller ton token GitHub (scope gist).');
+          return { provider: 'cloud', token, gistId: ghGistId.value.trim(), autoSync };
+        }
+        if (selectedProvider === 'firebase') {
+          const url = fbUrl.value.trim();
+          if (!/^https?:\/\//i.test(url)) throw new Error('Merci d\'indiquer une URL Firebase valide (https://...).');
+          return {
+            provider: 'firebase',
+            url,
+            slot: fbSlot.value.trim() || 'foxday',
+            apiKey: fbApiKey.value.trim(),
+            email: fbEmail.value.trim(),
+            pass: fbPass.value,
+            autoSync
+          };
+        }
+        const url = shUrl.value.trim();
+        if (!/^https?:\/\//i.test(url)) throw new Error('Merci d\'indiquer une URL valide (https://...).');
+        return {
+          provider: 'selfhost',
+          url,
+          auth: shAuth.value,
+          user: shUser.value.trim(),
+          pass: shPass.value,
+          token: shToken.value.trim(),
+          autoSync
+        };
+      }
+
+      form.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        if (isSyncing) return;
+        let next;
+        try { next = readFormConfig(); }
+        catch (err) { setFeedback(err.message, 'error'); return; }
+
+        isSyncing = true;
+        fbTokenCache = { token: '', exp: 0 };
+        setFeedback('Connexion en cours…', '');
+        updateUI();
+        try {
+          const remote = await remotePull(next);
+          if (remote && Array.isArray(remote.notes) && remote.notes.length > 0) {
+            let takeRemote = true;
+            if (notes.length > 0) {
+              takeRemote = confirm(`Une sauvegarde distante existe déjà (${remote.notes.length} note${remote.notes.length > 1 ? 's' : ''}).\n\n• OK = Récupérer la version distante sur cet appareil\n• Annuler = Garder cet appareil et envoyer tes ${notes.length} note${notes.length > 1 ? 's' : ''} locales`);
+            }
+            if (takeRemote) {
+              isApplyingRemote = true;
+              try { await FoxdayBackup.applyPayload(remote); }
+              finally { isApplyingRemote = false; }
+              next.lastSync = new Date().toISOString();
+              saveCfg(next);
+              setFeedback(`Connecté ! ${remote.notes.length} note${remote.notes.length > 1 ? 's' : ''} récupérée${remote.notes.length > 1 ? 's' : ''}.`, 'ok');
+              showToast('☁ Connecté et synchronisé');
+            } else {
+              const payload = await FoxdayBackup.buildPayload();
+              await remotePush(next, payload);
+              next.lastSync = new Date().toISOString();
+              saveCfg(next);
+              setFeedback('Connecté ! Tes notes locales ont été envoyées.', 'ok');
+              showToast('☁ Connecté et envoyé');
+            }
+          } else {
+            const payload = await FoxdayBackup.buildPayload();
+            await remotePush(next, payload);
+            next.lastSync = new Date().toISOString();
+            saveCfg(next);
+            const extra = next.provider === 'cloud' && next.gistId ? ` ID du Gist : ${next.gistId} (copie-le sur tes autres appareils).` : '';
+            setFeedback('Connecté et première sauvegarde envoyée !' + extra, 'ok');
+            showToast('☁ Connecté et sauvegardé');
+          }
+        } catch (err) {
+          setFeedback(err && err.message ? err.message : String(err), 'error');
+        } finally {
+          isSyncing = false; updateUI();
+        }
+      });
+
+      function onLocalChange() {
+        if (isApplyingRemote || !cfg || cfg.autoSync === false) return;
+        clearTimeout(autoTimer);
+        autoTimer = setTimeout(() => { pushNow(true); }, 2500);
+      }
+
+      cards.forEach(c => c.addEventListener('click', () => selectProvider(c.dataset.syncProvider)));
+      shAuth.addEventListener('change', updateShAuthFields);
+      ghCopyId.addEventListener('click', () => {
+        const val = ghGistId.value.trim();
+        if (!val) { showToast('Aucun ID de Gist pour le moment — connecte-toi d\'abord.'); return; }
+        navigator.clipboard.writeText(val).then(() => showToast('ID du Gist copié !')).catch(() => showToast(val));
+      });
+      autoChk.addEventListener('change', () => {
+        if (!cfg) return;
+        cfg.autoSync = autoChk.checked;
+        saveCfg(cfg);
+      });
+      pushBtn.addEventListener('click', () => pushNow(false));
+      pullBtn.addEventListener('click', () => pullNow(true));
+      disconnectBtn.addEventListener('click', () => {
+        if (!confirm('Se déconnecter de la synchronisation ?\nTes notes restent conservées localement dans ce navigateur.')) return;
+        clearTimeout(autoTimer);
+        fbTokenCache = { token: '', exp: 0 };
+        saveCfg(null);
+        setFeedback('Déconnecté. Tes notes restent en local.', '');
+        showToast('Déconnecté de la synchronisation');
+      });
+      loginBtn.addEventListener('click', () => {
+        setFeedback('');
+        fillFormFromCfg();
+        updateUI();
+        modal.showModal();
+      });
+      closeBtn.addEventListener('click', () => modal.close());
+      modal.addEventListener('click', (e) => { if (e.target === modal) modal.close(); });
+
+      updateShAuthFields();
+      updateUI();
+      return { onLocalChange, pushNow, pullNow };
+    })();
 
     migrateReqNumbers();
       setView(VIEW_ORDER.includes(localStorage.getItem('foxday_view')) ? localStorage.getItem('foxday_view') : 'notes', true);
