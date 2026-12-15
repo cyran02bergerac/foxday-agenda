@@ -2373,6 +2373,347 @@
       [data-theme="dark"] .file-icon.is-html { background: rgba(56, 189, 248, 0.18); color: #38bdf8; }
       .file-icon.is-excel { background: rgba(22, 163, 74, 0.14); color: #15803d; }
       [data-theme="dark"] .file-icon.is-excel { background: rgba(34, 197, 94, 0.18); color: #4ade80; }
+      .file-icon.is-foxdoc { background: rgba(79, 70, 229, 0.14); color: #4338ca; }
+      [data-theme="dark"] .file-icon.is-foxdoc { background: rgba(129, 140, 248, 0.18); color: #a5b4fc; }
+      .file-icon.is-foxsheet { background: rgba(16, 185, 129, 0.15); color: #047857; }
+      [data-theme="dark"] .file-icon.is-foxsheet { background: rgba(52, 211, 153, 0.18); color: #34d399; }
+
+      /* Éditeur .foxsheet (tableau façon Excel : formules SUM/calculs + couleurs Hex) */
+      #foxsheet-modal {
+        width: min(1380px, calc(100vw - 1.5rem)); height: calc(100vh - 1.5rem);
+        max-width: none; max-height: none; padding: 0; border: 1px solid var(--border);
+        border-radius: 14px; background: var(--bg); color: var(--text); box-shadow: var(--shadow);
+        overflow: hidden;
+      }
+      #foxsheet-modal[open] { display: flex; flex-direction: column; }
+      #foxsheet-modal::backdrop { background: rgba(15, 23, 42, 0.65); backdrop-filter: blur(2px); }
+      .fs-formulabar {
+        display: flex; align-items: center; gap: 0.45rem;
+        padding: 0.4rem 0.85rem; background: var(--surface); border-bottom: 1px solid var(--border);
+      }
+      .fs-cell-ref {
+        min-width: 54px; text-align: center; padding: 0.25rem 0.45rem; border-radius: 6px;
+        background: var(--surface-subtle); border: 1px solid var(--border);
+        font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 0.82rem; font-weight: 700;
+      }
+      .fs-fx-label { font-style: italic; font-weight: 700; color: var(--muted); font-size: 0.86rem; }
+      .fs-formula-input {
+        flex: 1; padding: 0.32rem 0.6rem; border-radius: 7px; border: 1px solid var(--border);
+        background: var(--surface-subtle); color: var(--text);
+        font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 0.84rem;
+      }
+      .fs-formula-input:focus { outline: none; border-color: var(--accent); background: var(--surface); }
+      .fs-hex-group {
+        display: inline-flex; align-items: center; gap: 0.22rem; padding: 0.12rem 0.35rem;
+        border: 1px solid var(--border); border-radius: 7px; background: var(--surface);
+      }
+      .fs-hex-group label { font-size: 0.74rem; color: var(--muted); font-weight: 600; }
+      .fs-hex-input {
+        width: 72px; padding: 0.16rem 0.3rem; border: 1px solid var(--border); border-radius: 5px;
+        background: var(--surface-subtle); color: var(--text);
+        font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 0.76rem;
+      }
+      .fs-grid-wrap {
+        flex: 1; min-height: 0; overflow: auto; background: var(--bg); padding: 0;
+      }
+      .fs-table {
+        border-collapse: separate; border-spacing: 0; table-layout: fixed;
+        background: var(--surface); font-size: 0.84rem; user-select: none;
+      }
+      .fs-table th {
+        position: sticky; background: var(--surface-subtle); color: var(--muted);
+        border-right: 1px solid var(--border); border-bottom: 1px solid var(--border);
+        font-size: 0.74rem; font-weight: 700; text-align: center; padding: 0.28rem 0.35rem;
+      }
+      .fs-table thead th { top: 0; z-index: 3; width: 118px; }
+      .fs-table thead th.fs-corner { left: 0; z-index: 4; width: 44px; }
+      .fs-table tbody th.fs-row-hdr { left: 0; z-index: 2; width: 44px; }
+      .fs-table td {
+        border-right: 1px solid var(--border); border-bottom: 1px solid var(--border);
+        padding: 0.28rem 0.45rem; height: 29px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+        cursor: cell; position: relative; background: var(--surface); color: var(--text);
+      }
+      .fs-table td.fs-in-range { box-shadow: inset 0 0 0 1000px rgba(234, 88, 12, 0.12); }
+      .fs-table td.fs-active { outline: 2px solid var(--accent); outline-offset: -2px; z-index: 1; }
+      .fs-table td.fs-editing { padding: 0; overflow: visible; z-index: 2; }
+      .fs-cell-editor {
+        width: 100%; height: 100%; min-height: 27px; border: none; outline: none;
+        padding: 0.24rem 0.42rem; font: inherit; background: var(--surface); color: var(--text);
+      }
+      .fs-statusbar {
+        display: flex; justify-content: space-between; align-items: center; gap: 0.75rem; flex-wrap: wrap;
+        padding: 0.38rem 0.85rem; background: var(--surface-subtle); border-top: 1px solid var(--border);
+        font-size: 0.76rem; color: var(--muted);
+      }
+      .fs-tabbar {
+        display: flex; align-items: center; gap: 0.25rem; overflow-x: auto;
+        padding: 0.35rem 0.75rem 0; background: var(--surface-subtle); border-top: 1px solid var(--border);
+      }
+      .fs-tab {
+        display: inline-flex; align-items: center; gap: 0.35rem; padding: 0.3rem 0.65rem;
+        border: 1px solid var(--border); border-bottom: none; border-radius: 8px 8px 0 0;
+        background: var(--bg); color: var(--muted); font-size: 0.8rem; font-weight: 600;
+        cursor: pointer; white-space: nowrap;
+      }
+      .fs-tab:hover { color: var(--text); background: var(--surface-hover); }
+      .fs-tab.active {
+        background: var(--surface); color: var(--accent); border-color: var(--accent);
+        box-shadow: inset 0 2px 0 var(--accent);
+      }
+      .fs-tab-del {
+        background: transparent; border: none; color: inherit; opacity: 0.55; cursor: pointer;
+        padding: 0 0.12rem; font-size: 0.7rem; line-height: 1;
+      }
+      .fs-tab-del:hover { opacity: 1; color: #dc2626; }
+      .fs-tab-add {
+        padding: 0.22rem 0.55rem; margin-bottom: 0.22rem; border-radius: 6px;
+        border: 1px solid var(--border); background: var(--surface); color: var(--text);
+        font-size: 0.82rem; font-weight: 700; cursor: pointer;
+      }
+      .fs-tab-add:hover { border-color: var(--accent); color: var(--accent); }
+      .fs-palette-bar { display: inline-flex; align-items: center; gap: 0.22rem; flex-wrap: wrap; }
+      .fs-pal-chip {
+        position: relative; width: 22px; height: 22px; border-radius: 5px;
+        border: 1.5px solid var(--border); cursor: pointer; padding: 0;
+        display: inline-flex; align-items: center; justify-content: center;
+        font-size: 0.64rem; font-weight: 800; color: rgba(15, 23, 42, 0.75);
+        text-shadow: 0 0 2px rgba(255,255,255,0.85);
+      }
+      .fs-pal-chip:hover, .fs-pal-chip.active { outline: 2px solid var(--accent); outline-offset: 1px; transform: scale(1.08); }
+      .fs-color-pop {
+        position: absolute; top: 94px; left: 50%; transform: translateX(-50%); z-index: 25;
+        width: min(460px, calc(100% - 2rem)); padding: 0.85rem 1rem; border-radius: 12px;
+        background: var(--surface); border: 1.5px solid var(--accent); box-shadow: 0 12px 32px rgba(15,23,42,0.28);
+      }
+      .fs-color-pop[hidden] { display: none; }
+      .fs-color-pop-head {
+        display: flex; justify-content: space-between; align-items: center; gap: 0.5rem;
+        margin-bottom: 0.55rem; font-size: 0.84rem; font-weight: 700;
+      }
+      .fs-color-pop-grid { display: flex; flex-wrap: wrap; gap: 0.35rem; margin: 0.5rem 0 0.65rem; }
+      .fs-color-pop-grid .fs-pal-chip { width: 32px; height: 32px; font-size: 0.76rem; }
+      .fs-color-pop-row { display: flex; gap: 0.4rem; align-items: center; }
+      .fs-color-pop-row input[type="text"] { flex: 1; padding: 0.36rem 0.55rem; border-radius: 7px; border: 1px solid var(--border); background: var(--surface-subtle); color: var(--text); font-family: ui-monospace, monospace; font-size: 0.84rem; }
+      .fs-color-pop-hint { margin-top: 0.5rem; font-size: 0.72rem; color: var(--muted); }
+
+      /* Éditeur .foxdoc (façon Word + sommaire + Alt+F + schémas) */
+      #foxdoc-modal {
+        width: min(1360px, calc(100vw - 1.5rem)); height: calc(100vh - 1.5rem);
+        max-width: none; max-height: none; padding: 0; border: 1px solid var(--border);
+        border-radius: 14px; background: var(--bg); color: var(--text); box-shadow: var(--shadow);
+        overflow: hidden;
+      }
+      #foxdoc-modal[open] { display: flex; flex-direction: column; }
+      #foxdoc-modal::backdrop { background: rgba(15, 23, 42, 0.65); backdrop-filter: blur(2px); }
+      .fd-topbar {
+        display: flex; align-items: center; gap: 0.55rem; flex-wrap: wrap;
+        padding: 0.6rem 0.9rem; background: var(--surface); border-bottom: 1px solid var(--border);
+      }
+      .fd-title-input {
+        flex: 1; min-width: 160px; max-width: 340px; padding: 0.36rem 0.6rem;
+        border: 1px solid transparent; border-radius: 8px; background: transparent;
+        color: var(--text); font-size: 0.98rem; font-weight: 700;
+      }
+      .fd-title-input:hover, .fd-title-input:focus {
+        border-color: var(--border); background: var(--surface-subtle); outline: none;
+      }
+      .fd-save-state { font-size: 0.74rem; color: var(--muted); white-space: nowrap; }
+      .fd-search-wrap {
+        display: inline-flex; align-items: center; gap: 0.25rem; padding: 0.18rem 0.45rem;
+        border: 1px solid var(--border); border-radius: 8px; background: var(--surface-subtle);
+      }
+      .fd-search-wrap:focus-within { border-color: var(--accent); box-shadow: 0 0 0 2px var(--accent-soft); }
+      .fd-search-wrap input {
+        border: none; background: transparent; color: var(--text); font-size: 0.8rem;
+        width: 155px; outline: none; padding: 0.18rem 0.2rem;
+      }
+      .fd-search-count { font-size: 0.72rem; color: var(--muted); white-space: nowrap; min-width: 36px; text-align: center; }
+      .fd-search-wrap button {
+        padding: 0.12rem 0.36rem; font-size: 0.74rem; border-radius: 5px;
+        background: transparent; color: var(--text); border: none; cursor: pointer;
+      }
+      .fd-search-wrap button:hover { background: var(--surface-hover); color: var(--accent); }
+      .fd-top-actions { display: flex; align-items: center; gap: 0.4rem; margin-left: auto; flex-wrap: wrap; }
+      .fd-toolbar {
+        display: flex; align-items: center; gap: 0.28rem; flex-wrap: wrap;
+        padding: 0.45rem 0.85rem; background: var(--surface-subtle); border-bottom: 1px solid var(--border);
+      }
+      .fd-tb-sep { width: 1px; height: 22px; background: var(--border); margin: 0 0.22rem; }
+      .fd-toolbar select {
+        padding: 0.25rem 0.4rem; border-radius: 6px; border: 1px solid var(--border);
+        background: var(--surface); color: var(--text); font-size: 0.78rem; cursor: pointer;
+      }
+      .fd-tb-btn {
+        display: inline-flex; align-items: center; justify-content: center; gap: 0.25rem;
+        min-width: 28px; height: 28px; padding: 0 0.48rem; border-radius: 6px;
+        border: 1px solid var(--border); background: var(--surface); color: var(--text);
+        font-size: 0.8rem; font-weight: 600; cursor: pointer; transition: background 0.12s, border-color 0.12s;
+      }
+      .fd-tb-btn:hover { background: var(--surface-hover); border-color: var(--accent); color: var(--accent); }
+      .fd-tb-btn.accent { background: var(--accent-soft); color: var(--accent); border-color: var(--accent); }
+      .fd-tb-btn.accent:hover { background: var(--accent); color: #ffffff; }
+      .fd-swatch {
+        width: 18px; height: 18px; border-radius: 4px; border: 1px solid var(--border);
+        cursor: pointer; padding: 0; display: inline-block;
+      }
+      .fd-swatch:hover { transform: scale(1.12); border-color: var(--text); }
+      .fd-workspace {
+        flex: 1; min-height: 0; display: grid; grid-template-columns: 245px minmax(0, 1fr);
+        overflow: hidden;
+      }
+      .fd-workspace.outline-hidden { grid-template-columns: minmax(0, 1fr); }
+      .fd-workspace.outline-hidden .fd-outline { display: none; }
+      @media (max-width: 820px) { .fd-workspace { grid-template-columns: minmax(0, 1fr); } .fd-outline { display: none; } }
+      .fd-outline {
+        border-right: 1px solid var(--border); background: var(--surface);
+        padding: 0.7rem 0.6rem; overflow-y: auto; display: flex; flex-direction: column; gap: 0.2rem;
+      }
+      .fd-outline-head {
+        font-size: 0.74rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em;
+        color: var(--muted); padding: 0.15rem 0.35rem 0.45rem; border-bottom: 1px solid var(--border);
+        margin-bottom: 0.25rem;
+      }
+      .fd-outline-item {
+        display: block; width: 100%; text-align: left; padding: 0.3rem 0.45rem; border-radius: 7px;
+        border: none; background: transparent; color: var(--text); font-size: 0.8rem;
+        cursor: pointer; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+      }
+      .fd-outline-item:hover { background: var(--surface-hover); color: var(--accent); }
+      .fd-outline-item.lvl-2 { padding-left: 1rem; font-size: 0.78rem; color: var(--muted); }
+      .fd-outline-item.lvl-3 { padding-left: 1.5rem; font-size: 0.76rem; color: var(--muted); }
+      .fd-scroll {
+        flex: 1; overflow-y: auto; padding: 1.5rem clamp(1rem, 3.5vw, 3rem);
+        background: var(--bg);
+      }
+      .fd-page {
+        max-width: 960px; min-height: 78vh; margin: 0 auto; padding: 2rem clamp(1.2rem, 3vw, 2.6rem);
+        background: var(--surface); border: 1px solid var(--border); border-radius: 12px;
+        box-shadow: var(--shadow); outline: none; line-height: 1.62; font-size: 15px; color: var(--text);
+      }
+      .fd-page:empty::before {
+        content: "Commence à écrire ici, colle une capture d'écran (Ctrl+V), insère un tableau 2 colonnes ou un schéma…";
+        color: var(--muted); pointer-events: none;
+      }
+      .fd-page h1 { font-size: 1.65em; margin: 0.9rem 0 0.45rem; color: var(--accent); border-bottom: 1px solid var(--border); padding-bottom: 0.25rem; }
+      .fd-page h2 { font-size: 1.32em; margin: 0.8rem 0 0.35rem; }
+      .fd-page h3 { font-size: 1.1em; margin: 0.65rem 0 0.25rem; }
+      .fd-page table { border-collapse: collapse; width: 100%; margin: 0.85rem 0; table-layout: fixed; }
+      .fd-page th, .fd-page td {
+        border: 1px solid var(--border); padding: 0.5rem 0.65rem; vertical-align: top;
+        overflow-wrap: anywhere;
+      }
+      .fd-page th { background: var(--surface-hover); font-weight: 700; text-align: left; }
+      .fd-page table.fd-cycle-table col.fd-col-topic { width: 26%; }
+      .fd-page table.fd-cycle-table td:first-child { font-weight: 700; background: var(--surface-subtle); }
+      .fd-page img { max-width: 100%; height: auto; border-radius: 8px; margin: 0.45rem 0; border: 1px solid var(--border); }
+      .fd-page mark.fd-find-hit { background: #fde047; color: #18181b; border-radius: 3px; padding: 0 2px; }
+      .fd-page mark.fd-find-hit.current { background: #f97316; color: #ffffff; outline: 2px solid #ea580c; }
+      .fd-bookmark {
+        display: inline-flex; align-items: center; gap: 0.25rem;
+        padding: 0.08rem 0.48rem; margin: 0 0.25rem 0 0; border-radius: 999px;
+        background: rgba(79, 70, 229, 0.12); color: #4338ca; border: 1px solid rgba(79, 70, 229, 0.3);
+        font-size: 0.78rem; font-weight: 700; vertical-align: baseline; user-select: none; cursor: pointer;
+      }
+      [data-theme="dark"] .fd-bookmark { background: rgba(129, 140, 248, 0.18); color: #c7d2fe; border-color: rgba(129, 140, 248, 0.35); }
+      .fd-bookmark.fd-bm-flash { animation: cpFlash 1.4s ease-out; }
+      .fd-bm-del {
+        background: transparent; border: none; color: inherit; opacity: 0.65; cursor: pointer;
+        padding: 0 0.12rem; font-size: 0.72rem; line-height: 1;
+      }
+      .fd-bm-del:hover { opacity: 1; color: #dc2626; }
+      .fd-diagram-block {
+        margin: 0.9rem 0; border: 1.5px solid var(--border); border-radius: 12px;
+        background: var(--surface-subtle); overflow: hidden; user-select: none;
+      }
+      .fd-diagram-bar {
+        display: flex; align-items: center; justify-content: space-between; gap: 0.5rem;
+        padding: 0.4rem 0.7rem; background: var(--surface-hover); border-bottom: 1px solid var(--border);
+        font-size: 0.78rem; font-weight: 700; color: var(--text);
+      }
+      .fd-diagram-bar-actions { display: flex; gap: 0.3rem; }
+      .fd-diagram-bar button {
+        padding: 0.18rem 0.52rem; font-size: 0.74rem; border-radius: 6px;
+        background: var(--surface); color: var(--text); border: 1px solid var(--border); cursor: pointer;
+      }
+      .fd-diagram-bar button:hover { border-color: var(--accent); color: var(--accent); }
+      .fd-diagram-preview { padding: 0.5rem; overflow-x: auto; text-align: center; cursor: pointer; background: #ffffff; }
+      .fd-diagram-preview svg { max-width: 100%; height: auto; display: block; margin: 0 auto; }
+
+      /* Éditeur de Schéma / Graphe (mini-Visio) */
+      #diagram-modal {
+        width: min(1320px, calc(100vw - 1.5rem)); height: calc(100vh - 1.5rem);
+        max-width: none; max-height: none; padding: 0; border: 1px solid var(--border);
+        border-radius: 14px; background: var(--surface); color: var(--text); box-shadow: var(--shadow);
+        overflow: hidden;
+      }
+      #diagram-modal[open] { display: flex; flex-direction: column; }
+      #diagram-modal::backdrop { background: rgba(15, 23, 42, 0.7); backdrop-filter: blur(2px); }
+      .dg-toolbar {
+        display: flex; align-items: center; gap: 0.4rem; flex-wrap: wrap;
+        padding: 0.55rem 0.85rem; background: var(--surface); border-bottom: 1px solid var(--border);
+      }
+      .dg-title-input {
+        width: 210px; padding: 0.3rem 0.55rem; border-radius: 7px; border: 1px solid var(--border);
+        background: var(--surface-subtle); color: var(--text); font-size: 0.86rem; font-weight: 700;
+      }
+      .dg-mode-btn.active { background: var(--accent); color: #ffffff; border-color: var(--accent); }
+      .dg-stage-wrap {
+        flex: 1; min-height: 0; overflow: auto; position: relative;
+        background-color: #f8fafc;
+        background-image: radial-gradient(#cbd5e1 1px, transparent 1px);
+        background-size: 20px 20px;
+      }
+      [data-theme="dark"] .dg-stage-wrap {
+        background-color: #15151a;
+        background-image: radial-gradient(#2e2e3a 1px, transparent 1px);
+      }
+      .dg-stage {
+        position: relative; width: 1800px; height: 1200px; transform-origin: 0 0;
+      }
+      .dg-svg {
+        position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; overflow: visible;
+      }
+      .dg-edge-hit { pointer-events: stroke; cursor: pointer; }
+      .dg-edge-label-wrap { pointer-events: all; cursor: pointer; }
+      .dg-node {
+        position: absolute; min-width: 120px; max-width: 440px; padding: 0.55rem 0.75rem;
+        border-radius: 9px; border: 2px solid #334155; background: #ffffff; color: #0f172a;
+        box-shadow: 0 2px 8px rgba(15, 23, 42, 0.08); cursor: grab; user-select: none;
+        font-size: 0.86rem; line-height: 1.42;
+      }
+      .dg-node.selected { outline: 3px solid var(--accent); outline-offset: 2px; z-index: 6; }
+      .dg-node.connect-src { outline: 3px dashed #2563eb; outline-offset: 3px; }
+      .dg-node-text {
+        outline: none; white-space: pre-wrap; overflow-wrap: anywhere; min-height: 1.3em; cursor: text;
+      }
+      .dg-node.editing { cursor: text; user-select: text; }
+      .dg-node.shape-text {
+        background: transparent !important; border: 1.5px dashed transparent !important;
+        box-shadow: none; padding: 0.3rem 0.45rem; min-width: 70px;
+      }
+      .dg-node.shape-text:hover, .dg-node.shape-text.selected {
+        border-color: #94a3b8 !important; background: rgba(148, 163, 184, 0.08) !important;
+      }
+      .dg-node-link-handle {
+        position: absolute; right: -11px; top: 50%; transform: translateY(-50%);
+        width: 22px; height: 22px; border-radius: 50%; border: 2px solid #ffffff;
+        background: #2563eb; color: #ffffff; font-size: 0.72rem; font-weight: 700;
+        display: flex; align-items: center; justify-content: center; cursor: crosshair;
+        opacity: 0; transition: opacity 0.12s, transform 0.12s; box-shadow: 0 2px 6px rgba(37,99,235,0.4);
+      }
+      .dg-node:hover .dg-node-link-handle, .dg-node.selected .dg-node-link-handle { opacity: 1; }
+      .dg-node-link-handle:hover { transform: translateY(-50%) scale(1.15); }
+      .dg-node-resize {
+        position: absolute; right: 2px; bottom: 2px; width: 12px; height: 12px;
+        cursor: ew-resize; opacity: 0.45;
+        background: linear-gradient(135deg, transparent 50%, #64748b 50%);
+      }
+      .dg-node:hover .dg-node-resize { opacity: 0.9; }
+      .dg-statusbar {
+        display: flex; justify-content: space-between; align-items: center; gap: 0.75rem; flex-wrap: wrap;
+        padding: 0.4rem 0.85rem; background: var(--surface-subtle); border-top: 1px solid var(--border);
+        font-size: 0.76rem; color: var(--muted);
+      }
       .fv-sheet-bar {
         display: flex; align-items: center; gap: 0.35rem; flex-wrap: wrap;
         padding: 0.5rem 0.85rem; border-bottom: 1px solid var(--border); background: var(--surface-subtle);
@@ -2548,6 +2889,8 @@
         <h2 class="day-panel-title" id="selected-day-title"></h2>
         <div class="panel-actions">
           <button type="button" class="btn-secondary" id="toggle-folders-btn" title="Afficher / masquer l'explorateur de dossiers (#d:chemin)">📁 Dossiers</button>
+          <button type="button" class="btn-secondary" id="add-foxdoc-btn" title="Créer un document riche .foxdoc (façon Word + schémas + partage HTML)">📘 + Foxdoc</button>
+          <button type="button" class="btn-secondary" id="add-foxsheet-btn" title="Créer un tableau .foxsheet (façon Excel : SUM, calculs, couleurs Hex)">📗 + Tableau</button>
           <button type="button" class="btn-secondary" id="add-file-btn" title="Importer un fichier léger (.html, .xlsx, .xls, .csv, .txt, .md, .pdf, image… max 2 Mo)">+ Fichier</button>
           <input type="file" id="vault-file-input" multiple hidden>
           <button type="button" id="add-for-day-btn">+ Note</button>
@@ -2863,6 +3206,195 @@
     </form>
   </dialog>
 
+  <!-- Éditeur .foxsheet (Tableau façon Excel : SUM, calculs, couleurs Hex) -->
+  <dialog id="foxsheet-modal" aria-label="Éditeur de tableau Foxsheet">
+    <div class="fd-topbar">
+      <button type="button" class="btn-secondary" id="fs-close-btn" title="Enregistrer et revenir à Files (Échap)">← Retour</button>
+      <input type="text" class="fd-title-input" id="fs-title-input" placeholder="Nom du tableau" autocomplete="off">
+      <span class="fd-save-state" id="fs-save-state">Enregistré</span>
+      <div class="fd-top-actions">
+        <button type="button" class="btn-secondary" id="fs-export-csv-btn" title="Exporter en .csv (ouvrable directement dans Excel)">⬇ Export .csv</button>
+        <button type="button" id="fs-save-btn" title="Enregistrer (Ctrl + S)">💾 Enregistrer</button>
+      </div>
+    </div>
+    <div class="fd-toolbar" id="fs-toolbar">
+      <button type="button" class="fd-tb-btn accent" id="fs-open-palette-btn" title="Ouvrir la palette couleur clavier (Alt + K)">🎨 Couleur (Alt+K)</button>
+      <div class="fs-palette-bar" id="fs-palette-bar" title="Palette mémorisée (Alt+1 à Alt+9)"></div>
+      <div class="fs-hex-group" title="Couleur de fond de cellule (sélecteur ou code Hex #RRGGBB)">
+        <label for="fs-bg-hex">Fond</label>
+        <input type="color" id="fs-bg-picker" value="#fef08a" style="width:20px;height:20px;border:none;background:transparent;padding:0;cursor:pointer;">
+        <input type="text" class="fs-hex-input" id="fs-bg-hex" placeholder="#fef08a" maxlength="7" autocomplete="off">
+        <button type="button" class="fd-tb-btn" id="fs-bg-apply" style="height:22px;padding:0 0.35rem;font-size:0.72rem;" title="Appliquer le code Hex">OK</button>
+        <button type="button" class="fd-tb-btn" id="fs-bg-clear" style="height:22px;padding:0 0.32rem;font-size:0.72rem;" title="Effacer la couleur de fond (Alt+0)">⊘</button>
+      </div>
+      <span class="fd-tb-sep"></span>
+      <div class="fs-hex-group" title="Couleur du texte (sélecteur ou code Hex)">
+        <label for="fs-fg-hex">Texte</label>
+        <input type="color" id="fs-fg-picker" value="#dc2626" style="width:20px;height:20px;border:none;background:transparent;padding:0;cursor:pointer;">
+        <input type="text" class="fs-hex-input" id="fs-fg-hex" placeholder="#0f172a" maxlength="7" autocomplete="off">
+        <button type="button" class="fd-tb-btn" id="fs-fg-apply" style="height:22px;padding:0 0.35rem;font-size:0.72rem;" title="Appliquer la couleur texte">OK</button>
+        <button type="button" class="fd-tb-btn" id="fs-fg-clear" style="height:22px;padding:0 0.32rem;font-size:0.72rem;" title="Couleur texte par défaut">⊘</button>
+      </div>
+      <span class="fd-tb-sep"></span>
+      <button type="button" class="fd-tb-btn" id="fs-bold-btn" title="Gras (Ctrl+B)"><strong>G</strong></button>
+      <button type="button" class="fd-tb-btn" data-fs-align="left" title="Aligner à gauche">⫷</button>
+      <button type="button" class="fd-tb-btn" data-fs-align="center" title="Centrer">⫶</button>
+      <button type="button" class="fd-tb-btn" data-fs-align="right" title="Aligner à droite">⫸</button>
+      <span class="fd-tb-sep"></span>
+      <button type="button" class="fd-tb-btn" id="fs-add-row" title="Ajouter 5 lignes">+ Lignes</button>
+      <button type="button" class="fd-tb-btn" id="fs-add-col" title="Ajouter 2 colonnes">+ Colonnes</button>
+      <button type="button" class="fd-tb-btn" id="fs-clear-cells" title="Effacer le contenu des cellules sélectionnées (Suppr)">🧹 Effacer</button>
+    </div>
+    <div class="fs-color-pop" id="fs-color-pop" hidden role="dialog" aria-label="Palette couleur clavier">
+      <div class="fs-color-pop-head">
+        <span id="fs-pop-mode-label">🎨 Couleur de FOND (Tab : basculer Fond / Texte)</span>
+        <button type="button" class="fd-tb-btn" id="fs-pop-close" style="height:22px;padding:0 0.4rem;">✕</button>
+      </div>
+      <div class="fs-color-pop-grid" id="fs-pop-grid"></div>
+      <div class="fs-color-pop-row">
+        <input type="text" id="fs-pop-hex" placeholder="Tape un code Hex ex. #ffaa00 puis Entrée…" maxlength="7" autocomplete="off">
+        <button type="button" class="fd-tb-btn accent" id="fs-pop-apply">Appliquer</button>
+        <button type="button" class="fd-tb-btn" id="fs-pop-clear" title="Effacer la couleur (touche 0)">⊘ 0</button>
+      </div>
+      <div class="fs-color-pop-hint">Raccourcis : <kbd>1</kbd>–<kbd>9</kbd> couleur · <kbd>0</kbd> effacer · <kbd>←</kbd><kbd>→</kbd> + <kbd>Entrée</kbd> · <kbd>Tab</kbd> Fond/Texte · <kbd>Échap</kbd> fermer</div>
+    </div>
+    <div class="fs-formulabar">
+      <span class="fs-cell-ref" id="fs-cell-ref">A1</span>
+      <span class="fs-fx-label">fx</span>
+      <input type="text" class="fs-formula-input" id="fs-formula-input" placeholder="Texte, nombre ou formule ex. =SUM(B2:B10), =A1+B1, =MOYENNE(C1:C5)…" autocomplete="off">
+    </div>
+    <div class="fs-grid-wrap" id="fs-grid-wrap">
+      <table class="fs-table" id="fs-table"></table>
+    </div>
+    <div class="fs-tabbar" id="fs-tabbar" role="tablist" aria-label="Onglets du tableau"></div>
+    <div class="fs-statusbar">
+      <span><kbd>Alt</kbd>+<kbd>K</kbd> palette · <kbd>Alt</kbd>+<kbd>1</kbd>–<kbd>9</kbd> couleur · <kbd>Alt</kbd>+<kbd>0</kbd> effacer · <kbd>Alt</kbd>+<kbd>X</kbd> répéter · <kbd>Alt</kbd>+<kbd>A</kbd> nouvel onglet · <kbd>Alt</kbd>+<kbd>R</kbd> renommer · <kbd>Alt</kbd>+<kbd>PgUp/PgDn</kbd> onglet · <kbd>Alt</kbd>+<kbd>H</kbd> aide</span>
+      <span id="fs-selection-stats"></span>
+    </div>
+  </dialog>
+
+  <!-- Éditeur .foxdoc (Word-like + Schémas + Alt+F + Export HTML autonome) -->
+  <dialog id="foxdoc-modal" aria-label="Éditeur Foxdoc">
+    <div class="fd-topbar">
+      <button type="button" class="btn-secondary" id="fd-close-btn" title="Enregistrer et revenir à Files (Échap)">← Retour</button>
+      <input type="text" class="fd-title-input" id="fd-title-input" placeholder="Nom du document" autocomplete="off">
+      <span class="fd-save-state" id="fd-save-state">Enregistré</span>
+      <div class="fd-search-wrap" title="Rechercher un mot-clé dans ce document (Alt + F)">
+        <span>🔍</span>
+        <input type="search" id="fd-search-input" placeholder="Chercher (Alt+F)…" autocomplete="off">
+        <span class="fd-search-count" id="fd-search-count"></span>
+        <button type="button" id="fd-search-prev" title="Occurrence précédente (Maj+Entrée)">▲</button>
+        <button type="button" id="fd-search-next" title="Occurrence suivante (Entrée)">▼</button>
+        <button type="button" id="fd-search-clear" title="Effacer la recherche">✕</button>
+      </div>
+      <div class="fd-top-actions">
+        <button type="button" class="btn-secondary" id="fd-outline-toggle" title="Afficher / masquer le sommaire">☰ Sommaire</button>
+        <button type="button" class="btn-secondary" id="fd-share-html-btn" title="Exporter en un seul fichier .html autonome partageable à un ami">📤 Partager (.html)</button>
+        <button type="button" id="fd-save-btn" title="Enregistrer (Ctrl + S)">💾 Enregistrer</button>
+      </div>
+    </div>
+    <div class="fd-toolbar" id="fd-toolbar">
+      <select id="fd-block-fmt" title="Style de paragraphe">
+        <option value="P">Normal</option>
+        <option value="H1">Titre 1</option>
+        <option value="H2">Titre 2</option>
+        <option value="H3">Titre 3</option>
+      </select>
+      <select id="fd-font-family" title="Police">
+        <option value="Inter, system-ui, sans-serif">Inter (défaut)</option>
+        <option value="Calibri, Arial, sans-serif">Calibri</option>
+        <option value="Arial, Helvetica, sans-serif">Arial</option>
+        <option value="Georgia, serif">Georgia</option>
+        <option value="Consolas, monospace">Consolas (code)</option>
+      </select>
+      <select id="fd-font-size" title="Taille du texte">
+        <option value="2">12 px</option>
+        <option value="3" selected>15 px</option>
+        <option value="4">18 px</option>
+        <option value="5">22 px</option>
+        <option value="6">28 px</option>
+      </select>
+      <span class="fd-tb-sep"></span>
+      <button type="button" class="fd-tb-btn" data-fd-cmd="bold" title="Gras (Ctrl+B)"><strong>G</strong></button>
+      <button type="button" class="fd-tb-btn" data-fd-cmd="italic" title="Italique (Ctrl+I)"><em>I</em></button>
+      <button type="button" class="fd-tb-btn" data-fd-cmd="underline" title="Souligné (Ctrl+U)"><u>S</u></button>
+      <button type="button" class="fd-tb-btn" data-fd-cmd="strikeThrough" title="Barré"><s>B</s></button>
+      <span class="fd-tb-sep"></span>
+      <label class="fd-tb-btn" title="Couleur du texte" style="gap:0.2rem;">A<input type="color" id="fd-fore-color" value="#dc2626" style="width:18px;height:18px;border:none;background:transparent;padding:0;cursor:pointer;"></label>
+      <button type="button" class="fd-swatch" data-fd-hl="#fef08a" style="background:#fef08a;" title="Surligner en jaune"></button>
+      <button type="button" class="fd-swatch" data-fd-hl="#bbf7d0" style="background:#bbf7d0;" title="Surligner en vert"></button>
+      <button type="button" class="fd-swatch" data-fd-hl="#bfdbfe" style="background:#bfdbfe;" title="Surligner en bleu"></button>
+      <button type="button" class="fd-swatch" data-fd-hl="#fecaca" style="background:#fecaca;" title="Surligner en rouge/rose"></button>
+      <button type="button" class="fd-tb-btn" data-fd-hl="transparent" title="Retirer le surlignage">⊘</button>
+      <span class="fd-tb-sep"></span>
+      <button type="button" class="fd-tb-btn" data-fd-cmd="insertUnorderedList" title="Liste à puces">• Liste</button>
+      <button type="button" class="fd-tb-btn" data-fd-cmd="insertOrderedList" title="Liste numérotée">1. Liste</button>
+      <button type="button" class="fd-tb-btn" data-fd-cmd="justifyLeft" title="Aligner à gauche">⫷</button>
+      <button type="button" class="fd-tb-btn" data-fd-cmd="justifyCenter" title="Centrer">⫶</button>
+      <button type="button" class="fd-tb-btn" data-fd-cmd="removeFormat" title="Effacer la mise en forme">🧹</button>
+      <span class="fd-tb-sep"></span>
+      <button type="button" class="fd-tb-btn" id="fd-ins-cycle-table" title="Insérer un tableau 2 colonnes (Cycle / Sujet | Contenu)">▦ + Tableau 2 col</button>
+      <button type="button" class="fd-tb-btn" id="fd-tbl-add-row" title="Ajouter une ligne au tableau">+ Ligne</button>
+      <button type="button" class="fd-tb-btn" id="fd-tbl-add-col" title="Ajouter une colonne au tableau">+ Col</button>
+      <button type="button" class="fd-tb-btn" id="fd-tbl-del-row" title="Supprimer la ligne courante">- Ligne</button>
+      <span class="fd-tb-sep"></span>
+      <button type="button" class="fd-tb-btn" id="fd-ins-img-btn" title="Insérer une image (ou Ctrl+V dans le doc)">🖼 Image</button>
+      <input type="file" id="fd-img-input" accept="image/*" multiple hidden>
+      <button type="button" class="fd-tb-btn" id="fd-ins-bookmark-btn" title="Ajouter un signet au sommaire (Alt + B — sélectionne un texte pour pré-remplir)">🔖 + Signet</button>
+      <button type="button" class="fd-tb-btn accent" id="fd-ins-diagram-btn" title="Insérer un schéma / graphe interactif (boîtes + flèches aimantées)">🔀 + Schéma</button>
+    </div>
+    <div class="fd-workspace" id="fd-workspace">
+      <aside class="fd-outline" id="fd-outline" aria-label="Sommaire des signets">
+        <div class="fd-outline-head">🔖 Signets (Sommaire)</div>
+        <div id="fd-outline-list"></div>
+      </aside>
+      <div class="fd-scroll" id="fd-scroll">
+        <div class="fd-page" id="fd-editor" contenteditable="true" spellcheck="true"></div>
+      </div>
+    </div>
+  </dialog>
+
+  <!-- Éditeur de Schéma / Graphe (mini-Visio) -->
+  <dialog id="diagram-modal" aria-label="Éditeur de schéma">
+    <div class="dg-toolbar">
+      <input type="text" class="dg-title-input" id="dg-title-input" placeholder="Titre du schéma" autocomplete="off">
+      <button type="button" class="fd-tb-btn accent" id="dg-add-box-btn" title="Ajouter un carré / boîte encadrée (ou double-clic sur le fond)">▭ Carré</button>
+      <button type="button" class="fd-tb-btn" id="dg-add-text-btn" title="Ajouter une zone de texte libre sans cadre">T Text box</button>
+      <span class="fd-tb-sep"></span>
+      <button type="button" class="fd-tb-btn dg-mode-btn" data-dg-edge-kind="arrow" id="dg-mode-arrow" title="Tracer ou convertir en flèche aimantée">➜ Flèche</button>
+      <button type="button" class="fd-tb-btn dg-mode-btn" data-dg-edge-kind="line" id="dg-mode-line" title="Tracer ou convertir en bâton (trait sans flèche)">╱ Bâton</button>
+      <button type="button" class="fd-tb-btn dg-mode-btn" data-dg-edge-kind="arc" id="dg-mode-arc" title="Tracer ou convertir en arc courbé">⤴ Arc</button>
+      <button type="button" class="fd-tb-btn" id="dg-flip-arc-btn" title="Inverser la courbure de l'arc sélectionné">⇄</button>
+      <span class="fd-tb-sep"></span>
+      <span style="font-size:0.75rem;color:var(--muted);">Couleur :</span>
+      <button type="button" class="fd-swatch" data-dg-color="white" style="background:#ffffff;border-color:#334155;" title="Blanc"></button>
+      <button type="button" class="fd-swatch" data-dg-color="blue" style="background:#dbeafe;border-color:#2563eb;" title="Bleu"></button>
+      <button type="button" class="fd-swatch" data-dg-color="yellow" style="background:#fef9c3;border-color:#ca8a04;" title="Jaune"></button>
+      <button type="button" class="fd-swatch" data-dg-color="green" style="background:#dcfce7;border-color:#16a34a;" title="Vert"></button>
+      <button type="button" class="fd-swatch" data-dg-color="red" style="background:#fee2e2;border-color:#dc2626;" title="Rouge"></button>
+      <button type="button" class="fd-swatch" data-dg-color="purple" style="background:#f3e8ff;border-color:#7c3aed;" title="Violet"></button>
+      <span class="fd-tb-sep"></span>
+      <button type="button" class="fd-tb-btn" id="dg-del-btn" title="Supprimer la boîte ou flèche sélectionnée (Suppr)">🗑 Suppr</button>
+      <button type="button" class="fd-tb-btn" id="dg-zoom-out" title="Dézoomer">−</button>
+      <span id="dg-zoom-label" style="font-size:0.76rem;min-width:38px;text-align:center;">100%</span>
+      <button type="button" class="fd-tb-btn" id="dg-zoom-in" title="Zoomer">+</button>
+      <div class="fd-top-actions">
+        <button type="button" class="btn-secondary" id="dg-export-svg-btn" title="Télécharger en SVG (ouvrable dans Visio)">⬇ Export .svg</button>
+        <button type="button" class="btn-secondary" id="dg-cancel-btn">Annuler</button>
+        <button type="button" id="dg-apply-btn">✓ Enregistrer dans le doc</button>
+      </div>
+    </div>
+    <div class="dg-stage-wrap" id="dg-stage-wrap">
+      <div class="dg-stage" id="dg-stage">
+        <svg class="dg-svg" id="dg-svg"></svg>
+      </div>
+    </div>
+    <div class="dg-statusbar">
+      <span>Double-clic sur le fond : nouvelle boîte · Double-clic dans une boîte : éditer le texte · Glisser la pastille bleue <strong>➜</strong> d'une boîte vers une autre : tracer une flèche aimantée · Clic sur une flèche : texte / supprimer</span>
+      <span id="dg-counts"></span>
+    </div>
+  </dialog>
+
   <!-- Visionneuse de fichiers (.html, texte, image, PDF) -->
   <dialog id="file-viewer-modal" aria-labelledby="fv-title">
     <div class="fv-head">
@@ -2898,6 +3430,15 @@
       <div style="display:flex;justify-content:space-between;gap:1rem;align-items:center;"><span>Files : entrer dans un dossier / ouvrir un fichier ou une note</span><span><kbd>Entrée</kbd></span></div>
       <div style="display:flex;justify-content:space-between;gap:1rem;align-items:center;"><span>Files : revenir au dossier parent</span><span><kbd>Retour arrière</kbd> · <kbd>Alt</kbd> + <kbd>←</kbd></span></div>
       <div style="display:flex;justify-content:space-between;gap:1rem;align-items:center;"><span>Files : créer un nouveau dossier</span><span><kbd>Alt</kbd> + <kbd>F</kbd></span></div>
+      <div style="display:flex;justify-content:space-between;gap:1rem;align-items:center;"><span>Dans un .foxdoc : rechercher / signet / enregistrer</span><span><kbd>Alt</kbd> + <kbd>F</kbd> · <kbd>Alt</kbd> + <kbd>B</kbd> · <kbd>Ctrl</kbd> + <kbd>S</kbd></span></div>
+      <div style="margin-top:0.45rem;padding-top:0.55rem;border-top:1px solid var(--border);font-weight:700;color:var(--accent);font-size:0.86rem;">📗 Tableau (.foxsheet)</div>
+      <div style="display:flex;justify-content:space-between;gap:1rem;align-items:center;"><span>Se déplacer / sélectionner une plage de cases</span><span><kbd>↑</kbd><kbd>↓</kbd><kbd>←</kbd><kbd>→</kbd> · <kbd>Maj</kbd> + <kbd>flèches</kbd> · <kbd>Tab</kbd></span></div>
+      <div style="display:flex;justify-content:space-between;gap:1rem;align-items:center;"><span>Éditer une case / copier / coller / gras / effacer</span><span><kbd>Entrée</kbd> ou <kbd>F2</kbd> · <kbd>Ctrl</kbd>+<kbd>C</kbd>/<kbd>V</kbd> · <kbd>Ctrl</kbd>+<kbd>B</kbd> · <kbd>Suppr</kbd></span></div>
+      <div style="display:flex;justify-content:space-between;gap:1rem;align-items:center;"><span>Ouvrir la palette couleur clavier (Hex + mémorisées)</span><span><kbd>Alt</kbd> + <kbd>K</kbd></span></div>
+      <div style="display:flex;justify-content:space-between;gap:1rem;align-items:center;"><span>Appliquer couleur n°1 à n°9 de la palette / effacer / répéter</span><span><kbd>Alt</kbd>+<kbd>1</kbd>–<kbd>9</kbd> · <kbd>Alt</kbd>+<kbd>0</kbd> · <kbd>Alt</kbd>+<kbd>X</kbd></span></div>
+      <div style="display:flex;justify-content:space-between;gap:1rem;align-items:center;"><span>Nouvel onglet / renommer / supprimer l'onglet actif</span><span><kbd>Alt</kbd>+<kbd>A</kbd> (ou <kbd>Maj</kbd>+<kbd>F11</kbd>) · <kbd>Alt</kbd>+<kbd>R</kbd> · <kbd>Alt</kbd>+<kbd>Suppr</kbd></span></div>
+      <div style="display:flex;justify-content:space-between;gap:1rem;align-items:center;"><span>Changer d'onglet (précédent / suivant)</span><span><kbd>Alt</kbd> + <kbd>PgUp</kbd>/<kbd>PgDn</kbd> · <kbd>Alt</kbd> + <kbd>[</kbd>/<kbd>]</kbd></span></div>
+      <div style="display:flex;justify-content:space-between;gap:1rem;align-items:center;"><span>Enregistrer le tableau / fermer</span><span><kbd>Ctrl</kbd> + <kbd>S</kbd> · <kbd>Échap</kbd></span></div>
       <div style="display:flex;justify-content:space-between;gap:1rem;align-items:center;"><span>Aller au calendrier</span><span><kbd>Alt</kbd> + <kbd>D</kbd></span></div>
       <div style="display:flex;justify-content:space-between;gap:1rem;align-items:center;"><span>Naviguer / sélectionner dans le calendrier</span><span><kbd>←</kbd><kbd>→</kbd><kbd>↑</kbd><kbd>↓</kbd> · <kbd>Entrée</kbd> · <kbd>Maj</kbd> + <kbd>flèches</kbd> plage · <kbd>Ctrl</kbd> + <kbd>Maj</kbd> + <kbd>flèches</kbd> ajouter</span></div>
       <div style="display:flex;justify-content:space-between;gap:1rem;align-items:center;"><span>Attribuer à une personne (suggestions)</span><span><kbd>§</kbd> (<kbd>Maj</kbd> + <kbd>!</kbd>) puis <kbd>Entrée</kbd></span></div>
@@ -3333,13 +3874,15 @@
     }
     function fileKindIcon(name, mime) {
       const ext = fileExt(name);
-      if (ext === 'html' || ext === 'htm' || /text\/html/i.test(mime || '')) return { icon: '🌐', isHtml: true, isExcel: false };
-      if (['xlsx','xlsm','xls','ods','csv'].includes(ext) || /spreadsheet|excel|text\/csv/i.test(mime || '')) return { icon: '📗', isHtml: false, isExcel: true };
-      if (ext === 'pdf' || /pdf/i.test(mime || '')) return { icon: '📕', isHtml: false, isExcel: false };
-      if (/^image\//i.test(mime || '') || ['png','jpg','jpeg','gif','webp','svg'].includes(ext)) return { icon: '🖼', isHtml: false, isExcel: false };
-      if (ext === 'json') return { icon: '📊', isHtml: false, isExcel: false };
-      if (['md','txt','log','js','css','xml','yaml','yml'].includes(ext)) return { icon: '📄', isHtml: false, isExcel: false };
-      return { icon: '📎', isHtml: false, isExcel: false };
+      if (ext === 'foxdoc') return { icon: '📘', isHtml: false, isExcel: false, isFoxdoc: true, isFoxsheet: false };
+      if (ext === 'foxsheet') return { icon: '📗', isHtml: false, isExcel: false, isFoxdoc: false, isFoxsheet: true };
+      if (ext === 'html' || ext === 'htm' || /text\/html/i.test(mime || '')) return { icon: '🌐', isHtml: true, isExcel: false, isFoxdoc: false, isFoxsheet: false };
+      if (['xlsx','xlsm','xls','ods','csv'].includes(ext) || /spreadsheet|excel|text\/csv/i.test(mime || '')) return { icon: '📗', isHtml: false, isExcel: true, isFoxdoc: false, isFoxsheet: false };
+      if (ext === 'pdf' || /pdf/i.test(mime || '')) return { icon: '📕', isHtml: false, isExcel: false, isFoxdoc: false, isFoxsheet: false };
+      if (/^image\//i.test(mime || '') || ['png','jpg','jpeg','gif','webp','svg'].includes(ext)) return { icon: '🖼', isHtml: false, isExcel: false, isFoxdoc: false, isFoxsheet: false };
+      if (ext === 'json') return { icon: '📊', isHtml: false, isExcel: false, isFoxdoc: false, isFoxsheet: false };
+      if (['md','txt','log','js','css','xml','yaml','yml'].includes(ext)) return { icon: '📄', isHtml: false, isExcel: false, isFoxdoc: false, isFoxsheet: false };
+      return { icon: '📎', isHtml: false, isExcel: false, isFoxdoc: false, isFoxsheet: false };
     }
     function isTextLikeFile(name, mime) {
       const ext = fileExt(name);
@@ -3791,6 +4334,14 @@
       if (fvCurrentBlobUrl) { URL.revokeObjectURL(fvCurrentBlobUrl); fvCurrentBlobUrl = null; }
     }
     async function openVaultFile(fileMeta) {
+      if (fileExt(fileMeta.name) === 'foxdoc' && typeof FoxdayFoxdoc !== 'undefined') {
+        FoxdayFoxdoc.open(fileMeta);
+        return;
+      }
+      if (fileExt(fileMeta.name) === 'foxsheet' && typeof FoxdaySheet !== 'undefined') {
+        FoxdaySheet.open(fileMeta);
+        return;
+      }
       const rec = await VaultStore.get(fileMeta.id).catch(() => null);
       if (!rec || !rec.blob) { showToast('Contenu du fichier introuvable dans ce navigateur.'); return; }
       cleanupFileViewerUrl();
@@ -4883,7 +5434,7 @@
       // Rendu des fichiers autonomes (.html, .xlsx, .csv, .pdf, images…)
       filesListEl.innerHTML = '';
       matchedFiles.forEach(f => {
-        const { icon, isHtml, isExcel } = fileKindIcon(f.name, f.mime);
+        const { icon, isHtml, isExcel, isFoxdoc, isFoxsheet } = fileKindIcon(f.name, f.mime);
         const ext = fileExt(f.name);
         const row = document.createElement('div');
         row.className = 'file-row';
@@ -4901,7 +5452,7 @@
           ? `<span class="folder-badge" data-folder="${escapeHTML(folderKey(fFolder))}">📁 ${escapeHTML(fFolder.replace(/\//g, ' / '))}</span>`
           : '';
         row.innerHTML = `
-          <span class="file-icon ${isHtml ? 'is-html' : (isExcel ? 'is-excel' : '')}">${icon}</span>
+          <span class="file-icon ${isFoxdoc ? 'is-foxdoc' : (isFoxsheet ? 'is-foxsheet' : (isHtml ? 'is-html' : (isExcel ? 'is-excel' : '')))}">${icon}</span>
           <div class="file-info">
             <div class="file-name">${escapeHTML(f.name)}</div>
             <div class="file-meta">
@@ -6930,6 +7481,22 @@
         const searchEl = currentView === 'suivi' ? suiviSearch : (currentView === 'compil' ? cpSearch : notesSearch);
           searchEl.focus({ preventScroll: false });
           searchEl.select();
+        return;
+      }
+      if (shortcutsModal.open) {
+        if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); shortcutsModal.close(); }
+        return;
+      }
+      if (document.getElementById('foxsheet-modal')?.open) {
+        FoxdaySheet.handleKey(e);
+        return;
+      }
+      if (document.getElementById('diagram-modal')?.open) {
+        if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); FoxdayDiagram.close(false); }
+        return;
+      }
+      if (document.getElementById('foxdoc-modal')?.open) {
+        if (FoxdayFoxdoc.handleKey(e)) return;
         return;
       }
       if (e.key === 'Escape' && fileViewerModal.open) {
@@ -10712,6 +11279,2109 @@
     });
     compilDialog.addEventListener('cancel', (e) => { e.preventDefault(); closeCompil(); });
     compilDialog.addEventListener('close', () => { compilTag = null; if (currentView === 'compil') renderCompil(); });
+
+    // ---------------------------------------------------------- Éditeur .foxsheet (Tableau façon Excel : SUM, calculs, couleurs Hex)
+    const FoxdaySheet = (function () {
+      const FORMAT = 'foxday-foxsheet';
+      const modalEl = document.getElementById('foxsheet-modal');
+      const closeBtn = document.getElementById('fs-close-btn');
+      const titleInput = document.getElementById('fs-title-input');
+      const saveStateEl = document.getElementById('fs-save-state');
+      const saveBtn = document.getElementById('fs-save-btn');
+      const exportCsvBtn = document.getElementById('fs-export-csv-btn');
+      const tableEl = document.getElementById('fs-table');
+      const cellRefEl = document.getElementById('fs-cell-ref');
+      const formulaInput = document.getElementById('fs-formula-input');
+      const bgPicker = document.getElementById('fs-bg-picker');
+      const bgHex = document.getElementById('fs-bg-hex');
+      const bgApply = document.getElementById('fs-bg-apply');
+      const bgClear = document.getElementById('fs-bg-clear');
+      const fgPicker = document.getElementById('fs-fg-picker');
+      const fgHex = document.getElementById('fs-fg-hex');
+      const fgApply = document.getElementById('fs-fg-apply');
+      const fgClear = document.getElementById('fs-fg-clear');
+      const boldBtn = document.getElementById('fs-bold-btn');
+      const addRowBtn = document.getElementById('fs-add-row');
+      const addColBtn = document.getElementById('fs-add-col');
+      const clearCellsBtn = document.getElementById('fs-clear-cells');
+      const selStatsEl = document.getElementById('fs-selection-stats');
+      const tabBarEl = document.getElementById('fs-tabbar');
+      const paletteBarEl = document.getElementById('fs-palette-bar');
+      const openPaletteBtn = document.getElementById('fs-open-palette-btn');
+      const colorPopEl = document.getElementById('fs-color-pop');
+      const popModeLabel = document.getElementById('fs-pop-mode-label');
+      const popGridEl = document.getElementById('fs-pop-grid');
+      const popHexInput = document.getElementById('fs-pop-hex');
+      const popApplyBtn = document.getElementById('fs-pop-apply');
+      const popClearBtn = document.getElementById('fs-pop-clear');
+      const popCloseBtn = document.getElementById('fs-pop-close');
+
+      const PALETTE_KEY = 'foxday_sheet_palette';
+      const DEFAULT_PALETTE = ['#fef08a', '#dbeafe', '#dcfce7', '#fee2e2', '#f3e8ff', '#fed7aa', '#f1f5f9'];
+      let palette = loadPalette();
+      let lastUsedColor = { mode: 'bg', hex: '#fef08a' };
+      let popMode = 'bg'; // 'bg' | 'fg'
+      let popIdx = 0;
+
+      let currentMeta = null;
+      let workbook = null; // { title, activeTab, tabs: [{ id, name, rows, cols, cells }] }
+      let sheet = null;    // pointeur vers l'onglet actif
+      let dirty = false;
+      let autoSaveTimer = null;
+      let activePos = { r: 0, c: 0 };
+      let anchorPos = { r: 0, c: 0 };
+      let isDraggingSel = false;
+      let editingPos = null;
+
+      function loadPalette() {
+        try {
+          const arr = JSON.parse(localStorage.getItem(PALETTE_KEY) || 'null');
+          if (Array.isArray(arr) && arr.length) return arr.filter(x => /^#[0-9a-f]{6}$/i.test(x)).slice(0, 12);
+        } catch (_) { /* ignoré */ }
+        return [...DEFAULT_PALETTE];
+      }
+      function rememberPaletteColor(hex) {
+        if (!hex || !/^#[0-9a-f]{6}$/i.test(hex)) return;
+        const low = hex.toLowerCase();
+        palette = [low, ...palette.filter(c => c.toLowerCase() !== low)].slice(0, 12);
+        try { localStorage.setItem(PALETTE_KEY, JSON.stringify(palette)); } catch (_) { /* ignoré */ }
+        renderPaletteBars();
+      }
+      function renderPaletteBars() {
+        paletteBarEl.innerHTML = palette.slice(0, 9).map((hex, i) =>
+          `<button type="button" class="fs-pal-chip" data-pal-idx="${i}" style="background:${hex};" title="${hex} (raccourci Alt+${i + 1})">${i + 1}</button>`
+        ).join('');
+        paletteBarEl.querySelectorAll('.fs-pal-chip').forEach(b => {
+          b.addEventListener('click', () => {
+            const hex = palette[Number(b.dataset.palIdx)];
+            if (hex) applyBgHex(hex);
+          });
+        });
+        if (!colorPopEl.hidden) renderColorPopover();
+      }
+      function renderColorPopover() {
+        popModeLabel.textContent = popMode === 'bg'
+          ? '🎨 Couleur de FOND (Tab : basculer vers Texte)'
+          : '🔤 Couleur de TEXTE (Tab : basculer vers Fond)';
+        popIdx = Math.max(0, Math.min(palette.length - 1, popIdx));
+        popGridEl.innerHTML = palette.map((hex, i) =>
+          `<button type="button" class="fs-pal-chip ${i === popIdx ? 'active' : ''}" data-pop-idx="${i}" style="background:${hex};" title="${hex}${i < 9 ? ` (touche ${i + 1})` : ''}">${i < 9 ? i + 1 : ''}</button>`
+        ).join('');
+        popGridEl.querySelectorAll('.fs-pal-chip').forEach(b => {
+          b.addEventListener('click', () => {
+            const hex = palette[Number(b.dataset.popIdx)];
+            if (hex) { applyPopColor(hex); closeColorPopover(); }
+          });
+        });
+      }
+      function applyPopColor(hex) {
+        if (popMode === 'bg') applyBgHex(hex);
+        else applyFgHex(hex);
+      }
+      function openColorPopover(mode) {
+        popMode = mode || 'bg';
+        popIdx = 0;
+        colorPopEl.hidden = false;
+        popHexInput.value = '';
+        renderColorPopover();
+        popHexInput.focus();
+      }
+      function closeColorPopover() {
+        colorPopEl.hidden = true;
+        if (document.activeElement && colorPopEl.contains(document.activeElement)) document.activeElement.blur();
+      }
+
+      // ---- Gestion des onglets (Tabs)
+      function switchTab(idx) {
+        if (!workbook || !workbook.tabs.length) return;
+        const clamped = ((idx % workbook.tabs.length) + workbook.tabs.length) % workbook.tabs.length;
+        workbook.activeTab = clamped;
+        sheet = workbook.tabs[clamped];
+        activePos = { r: 0, c: 0 };
+        anchorPos = { r: 0, c: 0 };
+        editingPos = null;
+        renderTabs();
+        renderGrid();
+      }
+      function addNewTab() {
+        if (!workbook) return;
+        const defName = `Feuille ${workbook.tabs.length + 1}`;
+        const raw = prompt('Nom du nouvel onglet :', defName);
+        if (raw === null) return;
+        const name = raw.trim() || defName;
+        workbook.tabs.push({
+          id: 'tab_' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5),
+          name,
+          rows: 25,
+          cols: 10,
+          cells: {}
+        });
+        markDirty();
+        switchTab(workbook.tabs.length - 1);
+        showToast(`Onglet "${name}" créé`);
+      }
+      function renameActiveTab() {
+        if (!workbook || !sheet) return;
+        const next = prompt('Renommer cet onglet :', sheet.name);
+        if (!next || !next.trim()) return;
+        sheet.name = next.trim();
+        markDirty();
+        renderTabs();
+      }
+      function deleteTabAt(idx) {
+        if (!workbook || workbook.tabs.length <= 1) { showToast('Un tableau doit garder au moins un onglet.'); return; }
+        const target = workbook.tabs[idx];
+        if (!target || !confirm(`Supprimer l'onglet "${target.name}" ?`)) return;
+        workbook.tabs.splice(idx, 1);
+        const nextIdx = Math.min(workbook.activeTab, workbook.tabs.length - 1);
+        markDirty();
+        switchTab(nextIdx);
+      }
+      function renderTabs() {
+        if (!workbook) return;
+        const canDel = workbook.tabs.length > 1;
+        tabBarEl.innerHTML = workbook.tabs.map((t, i) => `
+          <button type="button" class="fs-tab ${i === workbook.activeTab ? 'active' : ''}" role="tab" aria-selected="${i === workbook.activeTab}" data-tab-idx="${i}" title="Double-clic ou Alt+R pour renommer">
+            <span>${escapeHTML(t.name)}</span>
+            ${canDel ? `<span class="fs-tab-del" data-tab-del="${i}" title="Supprimer cet onglet">✕</span>` : ''}
+          </button>
+        `).join('') + `<button type="button" class="fs-tab-add" id="fs-tab-add-btn" title="Nouvel onglet (Alt + A ou Maj + F11)">+</button>`;
+        tabBarEl.querySelectorAll('.fs-tab').forEach(b => {
+          const i = Number(b.dataset.tabIdx);
+          b.addEventListener('click', (e) => {
+            const del = e.target.closest('[data-tab-del]');
+            if (del) { e.stopPropagation(); deleteTabAt(Number(del.dataset.tabDel)); return; }
+            switchTab(i);
+          });
+          b.addEventListener('dblclick', (e) => {
+            e.stopPropagation();
+            switchTab(i);
+            renameActiveTab();
+          });
+        });
+        const addBtn = document.getElementById('fs-tab-add-btn');
+        if (addBtn) addBtn.addEventListener('click', addNewTab);
+      }
+
+      function colToLetters(c) {
+        let n = c + 1, s = '';
+        while (n > 0) { const rem = (n - 1) % 26; s = String.fromCharCode(65 + rem) + s; n = Math.floor((n - 1) / 26); }
+        return s;
+      }
+      function lettersToCol(str) {
+        let n = 0;
+        for (const ch of str.toUpperCase()) n = n * 26 + (ch.charCodeAt(0) - 64);
+        return n - 1;
+      }
+      function cellKey(r, c) { return colToLetters(c) + (r + 1); }
+      function parseCellKey(k) {
+        const m = /^([A-Z]+)(\d+)$/i.exec(String(k || '').trim());
+        if (!m) return null;
+        return { r: parseInt(m[2], 10) - 1, c: lettersToCol(m[1]) };
+      }
+      function normalizeHex(raw) {
+        let s = String(raw || '').trim();
+        if (!s) return '';
+        if (!s.startsWith('#')) s = '#' + s;
+        if (/^#[0-9a-f]{3}$/i.test(s)) s = '#' + s[1] + s[1] + s[2] + s[2] + s[3] + s[3];
+        return /^#[0-9a-f]{6}$/i.test(s) ? s.toLowerCase() : null;
+      }
+      function toNumber(val) {
+        if (typeof val === 'number') return Number.isFinite(val) ? val : NaN;
+        const s = String(val ?? '').trim().replace(/\s+/g, '').replace(/€/g, '').replace(',', '.');
+        if (!s) return NaN;
+        return Number(s);
+      }
+      function formatResult(v) {
+        if (typeof v === 'number') {
+          if (!Number.isFinite(v)) return '#DIV/0!';
+          const rounded = Math.round(v * 1e6) / 1e6;
+          return Number.isInteger(rounded) ? rounded.toLocaleString('fr-FR') : rounded.toLocaleString('fr-FR', { maximumFractionDigits: 4 });
+        }
+        return String(v ?? '');
+      }
+
+      // ---- Moteur de formules sécurisé (sans eval : SUM/SOMME, AVG/MOYENNE, MIN, MAX, COUNT/NB, + - * / () et références A1:B5)
+      function evalCellValue(key, visiting) {
+        const cell = sheet && sheet.cells[key];
+        const raw = cell && cell.raw != null ? String(cell.raw) : '';
+        if (!raw.startsWith('=')) {
+          const n = toNumber(raw);
+          return raw.trim() !== '' && !Number.isNaN(n) ? n : raw;
+        }
+        if (visiting.has(key)) return '#REF!';
+        visiting.add(key);
+        try {
+          return evalFormulaExpr(raw.slice(1).trim(), visiting);
+        } catch (_) {
+          return '#ERR!';
+        } finally {
+          visiting.delete(key);
+        }
+      }
+
+      function expandRangeNums(rangeStr, visiting) {
+        const parts = rangeStr.split(':');
+        const a = parseCellKey(parts[0]);
+        const b = parts[1] ? parseCellKey(parts[1]) : a;
+        if (!a || !b) return [];
+        const r0 = Math.min(a.r, b.r), r1 = Math.max(a.r, b.r);
+        const c0 = Math.min(a.c, b.c), c1 = Math.max(a.c, b.c);
+        const vals = [];
+        for (let r = r0; r <= r1; r++) {
+          for (let c = c0; c <= c1; c++) {
+            const v = evalCellValue(cellKey(r, c), visiting);
+            const n = toNumber(v);
+            if (typeof v === 'number' && Number.isFinite(v)) vals.push(v);
+            else if (typeof v === 'string' && v.trim() !== '' && !Number.isNaN(n)) vals.push(n);
+          }
+        }
+        return vals;
+      }
+
+      function tokenizeFormula(expr) {
+        const toks = [];
+        let i = 0;
+        while (i < expr.length) {
+          const ch = expr[i];
+          if (/\s/.test(ch)) { i++; continue; }
+          if ('+-*/(),;:'.includes(ch)) { toks.push({ t: ch, v: ch }); i++; continue; }
+          if (/[0-9.]/.test(ch)) {
+            let j = i;
+            while (j < expr.length && /[0-9.]/.test(expr[j])) j++;
+            toks.push({ t: 'num', v: parseFloat(expr.slice(i, j)) });
+            i = j; continue;
+          }
+          if (/[A-Za-zÀ-ÿ_]/.test(ch)) {
+            let j = i;
+            while (j < expr.length && /[A-Za-zÀ-ÿ0-9_]/.test(expr[j])) j++;
+            const word = expr.slice(i, j).toUpperCase();
+            toks.push({ t: 'id', v: word });
+            i = j; continue;
+          }
+          throw new Error('Caractère invalide');
+        }
+        return toks;
+      }
+
+      function evalFormulaExpr(expr, visiting) {
+        if (!expr) return '';
+        // Remplace les virgules décimales (ex. 12,5) mais pas les séparateurs d'arguments ; ou , devant une lettre
+        const norm = expr.replace(/(\d),(\d)/g, '$1.$2');
+        const toks = tokenizeFormula(norm);
+        let pos = 0;
+        const peek = () => toks[pos];
+        const next = () => toks[pos++];
+
+        function parseAddSub() {
+          let left = parseMulDiv();
+          while (peek() && (peek().t === '+' || peek().t === '-')) {
+            const op = next().t;
+            const right = parseMulDiv();
+            left = op === '+' ? (Number(left) + Number(right)) : (Number(left) - Number(right));
+          }
+          return left;
+        }
+        function parseMulDiv() {
+          let left = parseUnary();
+          while (peek() && (peek().t === '*' || peek().t === '/')) {
+            const op = next().t;
+            const right = parseUnary();
+            left = op === '*' ? (Number(left) * Number(right)) : (Number(right) === 0 ? Infinity : Number(left) / Number(right));
+          }
+          return left;
+        }
+        function parseUnary() {
+          if (peek() && peek().t === '+') { next(); return Number(parseUnary()); }
+          if (peek() && peek().t === '-') { next(); return -Number(parseUnary()); }
+          return parsePrimary();
+        }
+        function parsePrimary() {
+          const tk = peek();
+          if (!tk) throw new Error('Fin inattendue');
+          if (tk.t === 'num') { next(); return tk.v; }
+          if (tk.t === '(') {
+            next();
+            const val = parseAddSub();
+            if (!peek() || peek().t !== ')') throw new Error('Parenthèse manquante');
+            next();
+            return val;
+          }
+          if (tk.t === 'id') {
+            next();
+            // Appel de fonction : SUM(...), SOMME(...), AVG(...), MOYENNE(...), MIN(...), MAX(...), COUNT(...), NB(...)
+            if (peek() && peek().t === '(') {
+              next();
+              const nums = [];
+              if (peek() && peek().t !== ')') {
+                while (true) {
+                  // Détecte une plage A1:B5
+                  if (peek() && peek().t === 'id' && toks[pos + 1] && toks[pos + 1].t === ':' && toks[pos + 2] && toks[pos + 2].t === 'id') {
+                    const a = next().v; next(); const b = next().v;
+                    nums.push(...expandRangeNums(a + ':' + b, visiting));
+                  } else {
+                    const v = parseAddSub();
+                    const n = Number(v);
+                    if (Number.isFinite(n)) nums.push(n);
+                  }
+                  if (peek() && (peek().t === ';' || peek().t === ',')) { next(); continue; }
+                  break;
+                }
+              }
+              if (!peek() || peek().t !== ')') throw new Error('Parenthèse manquante');
+              next();
+              const fn = tk.v;
+              if (fn === 'SUM' || fn === 'SOMME') return nums.reduce((a, b) => a + b, 0);
+              if (fn === 'AVG' || fn === 'AVERAGE' || fn === 'MOYENNE') return nums.length ? nums.reduce((a, b) => a + b, 0) / nums.length : 0;
+              if (fn === 'MIN') return nums.length ? Math.min(...nums) : 0;
+              if (fn === 'MAX') return nums.length ? Math.max(...nums) : 0;
+              if (fn === 'COUNT' || fn === 'NB') return nums.length;
+              throw new Error('Fonction inconnue');
+            }
+            // Référence de cellule ex. A1
+            if (parseCellKey(tk.v)) {
+              const v = evalCellValue(tk.v, visiting);
+              if (typeof v === 'string' && v.startsWith('#')) throw new Error(v);
+              const n = toNumber(v);
+              return Number.isNaN(n) ? 0 : n;
+            }
+            throw new Error('Identifiant inconnu');
+          }
+          throw new Error('Syntaxe invalide');
+        }
+        const res = parseAddSub();
+        if (pos < toks.length) throw new Error('Fin inattendue');
+        return res;
+      }
+
+      function markDirty() {
+        dirty = true;
+        saveStateEl.textContent = 'Modifié…';
+        clearTimeout(autoSaveTimer);
+        autoSaveTimer = setTimeout(() => { save(true); }, 1800);
+      }
+
+      function getSelectedRange() {
+        return {
+          r0: Math.min(anchorPos.r, activePos.r),
+          r1: Math.max(anchorPos.r, activePos.r),
+          c0: Math.min(anchorPos.c, activePos.c),
+          c1: Math.max(anchorPos.c, activePos.c)
+        };
+      }
+      function selectedKeys() {
+        const { r0, r1, c0, c1 } = getSelectedRange();
+        const out = [];
+        for (let r = r0; r <= r1; r++) for (let c = c0; c <= c1; c++) out.push(cellKey(r, c));
+        return out;
+      }
+      function getOrCreateCell(k) {
+        if (!sheet.cells[k]) sheet.cells[k] = { raw: '' };
+        return sheet.cells[k];
+      }
+      function cleanEmptyCell(k) {
+        const c = sheet.cells[k];
+        if (c && !c.raw && !c.bg && !c.fg && !c.bold && !c.align) delete sheet.cells[k];
+      }
+
+      function updateToolbarForActive() {
+        if (!sheet) return;
+        const k = cellKey(activePos.r, activePos.c);
+        const { r0, r1, c0, c1 } = getSelectedRange();
+        cellRefEl.textContent = (r0 === r1 && c0 === c1) ? k : `${cellKey(r0, c0)}:${cellKey(r1, c1)}`;
+        const cell = sheet.cells[k] || {};
+        if (document.activeElement !== formulaInput) formulaInput.value = cell.raw || '';
+        bgHex.value = cell.bg || '';
+        if (cell.bg && /^#[0-9a-f]{6}$/i.test(cell.bg)) bgPicker.value = cell.bg;
+        fgHex.value = cell.fg || '';
+        if (cell.fg && /^#[0-9a-f]{6}$/i.test(cell.fg)) fgPicker.value = cell.fg;
+
+        // Statistiques Excel sur la sélection (Somme / Moyenne / Nb)
+        const keys = selectedKeys();
+        const nums = [];
+        keys.forEach(ck => {
+          const v = evalCellValue(ck, new Set());
+          if (typeof v === 'number' && Number.isFinite(v)) nums.push(v);
+        });
+        if (nums.length > 1) {
+          const sum = nums.reduce((a, b) => a + b, 0);
+          selStatsEl.textContent = `Nb : ${nums.length} · Somme : ${formatResult(sum)} · Moyenne : ${formatResult(sum / nums.length)}`;
+        } else if (nums.length === 1) {
+          selStatsEl.textContent = `Valeur : ${formatResult(nums[0])}`;
+        } else {
+          selStatsEl.textContent = `${keys.length} cellule${keys.length > 1 ? 's' : ''}`;
+        }
+      }
+
+      function renderGrid() {
+        if (!sheet) return;
+        const { r0, r1, c0, c1 } = getSelectedRange();
+        let html = '<thead><tr><th class="fs-corner"></th>';
+        for (let c = 0; c < sheet.cols; c++) html += `<th>${colToLetters(c)}</th>`;
+        html += '</tr></thead><tbody>';
+        for (let r = 0; r < sheet.rows; r++) {
+          html += `<tr><th class="fs-row-hdr">${r + 1}</th>`;
+          for (let c = 0; c < sheet.cols; c++) {
+            const k = cellKey(r, c);
+            const cell = sheet.cells[k];
+            const isAct = r === activePos.r && c === activePos.c;
+            const inRng = r >= r0 && r <= r1 && c >= c0 && c <= c1;
+            const val = cell && cell.raw ? evalCellValue(k, new Set()) : '';
+            const disp = val === '' ? '' : formatResult(val);
+            const styles = [];
+            if (cell && cell.bg) styles.push('background:' + cell.bg);
+            if (cell && cell.fg) styles.push('color:' + cell.fg);
+            if (cell && cell.bold) styles.push('font-weight:700');
+            if (cell && cell.align) styles.push('text-align:' + cell.align);
+            else if (typeof val === 'number') styles.push('text-align:right');
+            const cls = (isAct ? 'fs-active ' : '') + (inRng && (r0 !== r1 || c0 !== c1) ? 'fs-in-range' : '');
+            html += `<td class="${cls.trim()}" data-r="${r}" data-c="${c}"${styles.length ? ` style="${styles.join(';')}"` : ''} title="${cell && cell.raw ? escapeHTML(cell.raw) : ''}">${escapeHTML(disp)}</td>`;
+          }
+          html += '</tr>';
+        }
+        html += '</tbody>';
+        tableEl.innerHTML = html;
+        updateToolbarForActive();
+      }
+
+      function selectCell(r, c, keepAnchor) {
+        const nr = Math.max(0, Math.min(sheet.rows - 1, r));
+        const nc = Math.max(0, Math.min(sheet.cols - 1, c));
+        activePos = { r: nr, c: nc };
+        if (!keepAnchor) anchorPos = { r: nr, c: nc };
+        renderGrid();
+        const td = tableEl.querySelector(`td[data-r="${nr}"][data-c="${nc}"]`);
+        if (td) td.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+      }
+
+      function startEditCell(r, c, initialChar) {
+        if (!sheet) return;
+        selectCell(r, c, false);
+        editingPos = { r, c };
+        const td = tableEl.querySelector(`td[data-r="${r}"][data-c="${c}"]`);
+        if (!td) return;
+        const k = cellKey(r, c);
+        const curRaw = (sheet.cells[k] && sheet.cells[k].raw) || '';
+        td.classList.add('fs-editing');
+        td.innerHTML = '';
+        const inp = document.createElement('input');
+        inp.type = 'text';
+        inp.className = 'fs-cell-editor';
+        inp.value = initialChar != null ? initialChar : curRaw;
+        td.appendChild(inp);
+        inp.focus();
+        if (initialChar == null) inp.select();
+
+        let finished = false;
+        const finish = (commit, moveDr, moveDc) => {
+          if (finished) return;
+          finished = true;
+          editingPos = null;
+          if (commit) {
+            const val = inp.value;
+            if (val !== curRaw) {
+              getOrCreateCell(k).raw = val;
+              cleanEmptyCell(k);
+              markDirty();
+            }
+          }
+          if (moveDr || moveDc) selectCell(r + moveDr, c + moveDc, false);
+          else renderGrid();
+        };
+        inp.addEventListener('input', () => { formulaInput.value = inp.value; });
+        inp.addEventListener('blur', () => finish(true, 0, 0));
+        inp.addEventListener('keydown', (e) => {
+          if (e.key === 'Enter') { e.preventDefault(); e.stopPropagation(); finish(true, 1, 0); }
+          else if (e.key === 'Tab') { e.preventDefault(); e.stopPropagation(); finish(true, 0, e.shiftKey ? -1 : 1); }
+          else if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); finish(false, 0, 0); }
+        });
+      }
+
+      function applyStyleToSelection(patchFn) {
+        if (!sheet) return;
+        selectedKeys().forEach(k => {
+          const c = getOrCreateCell(k);
+          patchFn(c);
+          cleanEmptyCell(k);
+        });
+        markDirty();
+        renderGrid();
+      }
+
+      function applyBgHex(raw) {
+        const hex = normalizeHex(raw);
+        if (hex === null) { showToast('Code Hex invalide (ex. #fef08a ou #1e40af)'); return; }
+        if (hex) { rememberPaletteColor(hex); lastUsedColor = { mode: 'bg', hex }; }
+        applyStyleToSelection(c => { c.bg = hex || undefined; });
+      }
+      function applyFgHex(raw) {
+        const hex = normalizeHex(raw);
+        if (hex === null) { showToast('Code Hex invalide (ex. #dc2626 ou #0f172a)'); return; }
+        if (hex) { rememberPaletteColor(hex); lastUsedColor = { mode: 'fg', hex }; }
+        applyStyleToSelection(c => { c.fg = hex || undefined; });
+      }
+      openPaletteBtn.addEventListener('click', () => openColorPopover('bg'));
+      popCloseBtn.addEventListener('click', closeColorPopover);
+      popClearBtn.addEventListener('click', () => { applyPopColor(''); closeColorPopover(); });
+      popApplyBtn.addEventListener('click', () => {
+        const raw = popHexInput.value.trim();
+        if (raw) {
+          const hex = normalizeHex(raw);
+          if (hex === null) { showToast('Code Hex invalide (ex. #ffaa00)'); return; }
+          applyPopColor(hex);
+          closeColorPopover();
+        } else if (palette[popIdx]) {
+          applyPopColor(palette[popIdx]);
+          closeColorPopover();
+        }
+      });
+      popHexInput.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); closeColorPopover(); return; }
+        if (e.key === 'Tab') { e.preventDefault(); popMode = popMode === 'bg' ? 'fg' : 'bg'; renderColorPopover(); return; }
+        if (e.key === 'ArrowRight' && !popHexInput.value) { e.preventDefault(); popIdx = (popIdx + 1) % palette.length; renderColorPopover(); return; }
+        if (e.key === 'ArrowLeft' && !popHexInput.value) { e.preventDefault(); popIdx = (popIdx - 1 + palette.length) % palette.length; renderColorPopover(); return; }
+        if (e.key === 'Enter') { e.preventDefault(); popApplyBtn.click(); return; }
+        if (!popHexInput.value && /^[1-9]$/.test(e.key)) {
+          const hex = palette[Number(e.key) - 1];
+          if (hex) { e.preventDefault(); applyPopColor(hex); closeColorPopover(); }
+          return;
+        }
+        if (!popHexInput.value && e.key === '0') {
+          e.preventDefault(); applyPopColor(''); closeColorPopover();
+        }
+      });
+
+      tableEl.addEventListener('mousedown', (e) => {
+        const td = e.target.closest('td[data-r]');
+        if (!td || !sheet || editingPos) return;
+        const r = Number(td.dataset.r), c = Number(td.dataset.c);
+        selectCell(r, c, e.shiftKey);
+        isDraggingSel = true;
+      });
+      tableEl.addEventListener('mouseover', (e) => {
+        if (!isDraggingSel || !sheet) return;
+        const td = e.target.closest('td[data-r]');
+        if (!td) return;
+        const r = Number(td.dataset.r), c = Number(td.dataset.c);
+        if (r !== activePos.r || c !== activePos.c) {
+          activePos = { r, c };
+          renderGrid();
+        }
+      });
+      window.addEventListener('mouseup', () => { isDraggingSel = false; });
+      tableEl.addEventListener('dblclick', (e) => {
+        const td = e.target.closest('td[data-r]');
+        if (!td || !sheet) return;
+        startEditCell(Number(td.dataset.r), Number(td.dataset.c), null);
+      });
+
+      formulaInput.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') {
+          e.preventDefault();
+          const k = cellKey(activePos.r, activePos.c);
+          getOrCreateCell(k).raw = formulaInput.value;
+          cleanEmptyCell(k);
+          markDirty();
+          formulaInput.blur();
+          selectCell(activePos.r + 1, activePos.c, false);
+        } else if (e.key === 'Escape') {
+          e.preventDefault();
+          formulaInput.blur();
+          updateToolbarForActive();
+        }
+      });
+
+      bgPicker.addEventListener('input', () => { bgHex.value = bgPicker.value; applyBgHex(bgPicker.value); });
+      bgApply.addEventListener('click', () => applyBgHex(bgHex.value));
+      bgHex.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); applyBgHex(bgHex.value); } });
+      bgClear.addEventListener('click', () => applyBgHex(''));
+
+      fgPicker.addEventListener('input', () => { fgHex.value = fgPicker.value; applyFgHex(fgPicker.value); });
+      fgApply.addEventListener('click', () => applyFgHex(fgHex.value));
+      fgHex.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); applyFgHex(fgHex.value); } });
+      fgClear.addEventListener('click', () => applyFgHex(''));
+
+      boldBtn.addEventListener('click', () => {
+        const k = cellKey(activePos.r, activePos.c);
+        const nextBold = !(sheet.cells[k] && sheet.cells[k].bold);
+        applyStyleToSelection(c => { c.bold = nextBold || undefined; });
+      });
+      modalEl.querySelectorAll('[data-fs-align]').forEach(b => b.addEventListener('click', () => {
+        const al = b.dataset.fsAlign;
+        applyStyleToSelection(c => { c.align = al; });
+      }));
+      addRowBtn.addEventListener('click', () => { sheet.rows += 5; markDirty(); renderGrid(); });
+      addColBtn.addEventListener('click', () => { sheet.cols = Math.min(52, sheet.cols + 2); markDirty(); renderGrid(); });
+      clearCellsBtn.addEventListener('click', () => {
+        selectedKeys().forEach(k => { if (sheet.cells[k]) { sheet.cells[k].raw = ''; cleanEmptyCell(k); } });
+        markDirty(); renderGrid();
+      });
+
+      // Collage depuis Excel (TSV)
+      modalEl.addEventListener('paste', (e) => {
+        const active = document.activeElement;
+        if (active && active.matches('input, textarea')) return;
+        const txt = e.clipboardData?.getData('text/plain');
+        if (!txt) return;
+        e.preventDefault();
+        const rows = txt.replace(/\r\n?/g, '\n').split('\n').filter((l, i, arr) => i < arr.length - 1 || l !== '');
+        rows.forEach((line, dr) => {
+          const cols = line.split('\t');
+          cols.forEach((val, dc) => {
+            const nr = activePos.r + dr, nc = activePos.c + dc;
+            if (nr >= sheet.rows) sheet.rows = nr + 1;
+            if (nc >= sheet.cols && nc < 52) sheet.cols = nc + 1;
+            if (nc < 52) {
+              const k = cellKey(nr, nc);
+              getOrCreateCell(k).raw = val;
+              cleanEmptyCell(k);
+            }
+          });
+        });
+        markDirty(); renderGrid();
+        showToast(`📋 ${rows.length} ligne${rows.length > 1 ? 's' : ''} collée${rows.length > 1 ? 's' : ''}`);
+      });
+
+      function copySelectionTsv() {
+        if (!sheet) return;
+        const { r0, r1, c0, c1 } = getSelectedRange();
+        const lines = [];
+        for (let r = r0; r <= r1; r++) {
+          const row = [];
+          for (let c = c0; c <= c1; c++) {
+            const k = cellKey(r, c);
+            row.push((sheet.cells[k] && sheet.cells[k].raw) || '');
+          }
+          lines.push(row.join('\t'));
+        }
+        navigator.clipboard.writeText(lines.join('\n')).then(() => showToast('📋 Copié')).catch(() => { /* ignoré */ });
+      }
+
+      async function save(silent) {
+        if (!currentMeta || !workbook) return;
+        clearTimeout(autoSaveTimer);
+        const baseName = (titleInput.value.trim() || 'Tableau').replace(/\.foxsheet$/i, '');
+        const fileName = baseName + '.foxsheet';
+        workbook.title = baseName;
+        const docObj = {
+          format: FORMAT,
+          version: 2,
+          title: baseName,
+          activeTab: workbook.activeTab,
+          tabs: workbook.tabs,
+          palette,
+          updatedAt: new Date().toISOString()
+        };
+        const blob = new Blob([JSON.stringify(docObj)], { type: 'application/json' });
+        await VaultStore.put(currentMeta.id, { blob, name: fileName, mime: 'application/json', size: blob.size });
+        const stamp = new Date().toLocaleString('fr-FR', { dateStyle: 'short', timeStyle: 'short' });
+        currentMeta.name = fileName;
+        currentMeta.size = blob.size;
+        currentMeta.updatedAt = stamp;
+        persistVaultMeta();
+        dirty = false;
+        saveStateEl.textContent = 'Enregistré · ' + new Date().toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' });
+        saveNotes();
+        if (!silent) showToast(`📗 "${fileName}" enregistré (${fmtSize(blob.size)})`);
+      }
+
+      exportCsvBtn.addEventListener('click', () => {
+        if (!sheet) return;
+        let maxR = 0, maxC = 0;
+        Object.keys(sheet.cells).forEach(k => {
+          const p = parseCellKey(k);
+          if (p && sheet.cells[k].raw) { maxR = Math.max(maxR, p.r); maxC = Math.max(maxC, p.c); }
+        });
+        const lines = [];
+        for (let r = 0; r <= maxR; r++) {
+          const cols = [];
+          for (let c = 0; c <= maxC; c++) {
+            const k = cellKey(r, c);
+            const v = sheet.cells[k] && sheet.cells[k].raw ? evalCellValue(k, new Set()) : '';
+            const s = typeof v === 'number' ? String(v).replace('.', ',') : String(v ?? '');
+            cols.push(/[;"\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s);
+          }
+          lines.push(cols.join(';'));
+        }
+        const slug = (titleInput.value.trim() || 'tableau').replace(/[^\p{L}\p{N}_-]+/gu, '-');
+        downloadFile(slug + '.csv', '\uFEFF' + lines.join('\r\n'), 'text/csv;charset=utf-8');
+        showToast(`⬇ "${slug}.csv" exporté pour Excel`);
+      });
+
+      titleInput.addEventListener('input', markDirty);
+      saveBtn.addEventListener('click', () => save(false));
+      async function close() {
+        closeColorPopover();
+        if (dirty) await save(true);
+        currentMeta = null; workbook = null; sheet = null; editingPos = null;
+        if (modalEl.open) modalEl.close();
+      }
+      closeBtn.addEventListener('click', close);
+
+      function handleKey(e) {
+        if (!colorPopEl.hidden) {
+          if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); closeColorPopover(); }
+          return;
+        }
+        if ((e.ctrlKey || e.metaKey) && !e.altKey && e.code === 'KeyS') {
+          e.preventDefault(); e.stopPropagation(); save(false); return;
+        }
+        const active = document.activeElement;
+        if (active && active.matches('input, textarea')) return;
+        if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); close(); return; }
+        // Raccourcis Alt + ... 100% clavier (sans aucun conflit avec les raccourcis globaux)
+        if (e.altKey && !e.ctrlKey && !e.metaKey) {
+          if (e.code === 'KeyK') { e.preventDefault(); e.stopPropagation(); openColorPopover('bg'); return; }
+          if (e.code === 'KeyX') {
+            e.preventDefault(); e.stopPropagation();
+            if (lastUsedColor.mode === 'fg') applyFgHex(lastUsedColor.hex);
+            else applyBgHex(lastUsedColor.hex);
+            return;
+          }
+          if (e.code === 'KeyA') { e.preventDefault(); e.stopPropagation(); addNewTab(); return; }
+          if (e.code === 'KeyR') { e.preventDefault(); e.stopPropagation(); renameActiveTab(); return; }
+          if (e.key === 'Delete' || e.code === 'KeyW') { e.preventDefault(); e.stopPropagation(); deleteTabAt(workbook.activeTab); return; }
+          if (e.key === 'PageDown' || e.code === 'BracketRight') { e.preventDefault(); e.stopPropagation(); switchTab(workbook.activeTab + 1); return; }
+          if (e.key === 'PageUp' || e.code === 'BracketLeft') { e.preventDefault(); e.stopPropagation(); switchTab(workbook.activeTab - 1); return; }
+          if (e.code === 'Digit0' || e.key === '0') { e.preventDefault(); e.stopPropagation(); applyBgHex(''); return; }
+          const dm = /^Digit([1-9])$/.exec(e.code);
+          if (dm) {
+            const hex = palette[Number(dm[1]) - 1];
+            if (hex) { e.preventDefault(); e.stopPropagation(); applyBgHex(hex); }
+            return;
+          }
+          return;
+        }
+        if (e.shiftKey && e.key === 'F11') { e.preventDefault(); e.stopPropagation(); addNewTab(); return; }
+        if ((e.ctrlKey || e.metaKey) && !e.altKey) {
+          if (e.code === 'KeyB') { e.preventDefault(); boldBtn.click(); return; }
+          if (e.code === 'KeyC') { e.preventDefault(); copySelectionTsv(); return; }
+          if (e.key === 'PageDown') { e.preventDefault(); switchTab(workbook.activeTab + 1); return; }
+          if (e.key === 'PageUp') { e.preventDefault(); switchTab(workbook.activeTab - 1); return; }
+          return;
+        }
+        if (e.key === 'ArrowDown') { e.preventDefault(); selectCell(activePos.r + 1, activePos.c, e.shiftKey); }
+        else if (e.key === 'ArrowUp') { e.preventDefault(); selectCell(activePos.r - 1, activePos.c, e.shiftKey); }
+        else if (e.key === 'ArrowRight') { e.preventDefault(); selectCell(activePos.r, activePos.c + 1, e.shiftKey); }
+        else if (e.key === 'ArrowLeft') { e.preventDefault(); selectCell(activePos.r, activePos.c - 1, e.shiftKey); }
+        else if (e.key === 'Tab') { e.preventDefault(); selectCell(activePos.r, activePos.c + (e.shiftKey ? -1 : 1), false); }
+        else if (e.key === 'Enter' || e.key === 'F2') { e.preventDefault(); startEditCell(activePos.r, activePos.c, null); }
+        else if (e.key === 'Delete' || e.key === 'Backspace') { e.preventDefault(); clearCellsBtn.click(); }
+        else if (e.key.length === 1) {
+          e.preventDefault();
+          startEditCell(activePos.r, activePos.c, e.key);
+        }
+      }
+
+      async function createNew() {
+        const raw = prompt('Nom du nouveau tableau .foxsheet (ex. Suivi-Budget) :', 'Nouveau-Tableau');
+        if (!raw) return;
+        if (!(await VaultStore.check())) { showToast('Stockage des fichiers indisponible dans ce navigateur.'); return; }
+        const baseName = raw.trim().replace(/\.foxsheet$/i, '') || 'Nouveau-Tableau';
+        const fileName = baseName + '.foxsheet';
+        const folder = activeFolderFilter && activeFolderFilter !== '__all__' && activeFolderFilter !== 'temp' ? activeFolderFilter : '';
+        const stamp = new Date().toLocaleString('fr-FR', { dateStyle: 'short', timeStyle: 'short' });
+        const initDoc = {
+          format: FORMAT,
+          version: 2,
+          title: baseName,
+          activeTab: 0,
+          palette,
+          tabs: [{
+            id: 'tab_1',
+            name: 'Feuille 1',
+            rows: 25,
+            cols: 10,
+            cells: {
+              A1: { raw: 'Libellé', bg: '#dbeafe', bold: true },
+              B1: { raw: 'Montant', bg: '#dbeafe', bold: true, align: 'right' },
+              A2: { raw: 'Exemple 1' },
+              B2: { raw: '1200' },
+              A3: { raw: 'Exemple 2' },
+              B3: { raw: '850' },
+              A4: { raw: 'Total', bg: '#fef08a', bold: true },
+              B4: { raw: '=SUM(B2:B3)', bg: '#fef08a', bold: true }
+            }
+          }],
+          updatedAt: new Date().toISOString()
+        };
+        const blob = new Blob([JSON.stringify(initDoc)], { type: 'application/json' });
+        const id = 'vf_' + Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+        await VaultStore.put(id, { blob, name: fileName, mime: 'application/json', size: blob.size });
+        const meta = { id, name: fileName, mime: 'application/json', size: blob.size, folder, createdAt: stamp, updatedAt: stamp };
+        vaultFiles.unshift(meta);
+        persistVaultMeta();
+        saveNotes();
+        open(meta);
+      }
+
+      async function open(fileMeta) {
+        const rec = await VaultStore.get(fileMeta.id).catch(() => null);
+        if (!rec || !rec.blob) { showToast('Tableau .foxsheet introuvable dans ce navigateur.'); return; }
+        let doc;
+        try { doc = JSON.parse(await rec.blob.text()); }
+        catch (_) { showToast('Fichier .foxsheet illisible.'); return; }
+        currentMeta = fileMeta;
+        if (Array.isArray(doc.palette) && doc.palette.length) {
+          doc.palette.forEach(c => {
+            if (/^#[0-9a-f]{6}$/i.test(c) && !palette.includes(c.toLowerCase())) palette.push(c.toLowerCase());
+          });
+          palette = palette.slice(0, 12);
+        }
+        const tabs = Array.isArray(doc.tabs) && doc.tabs.length
+          ? doc.tabs.map((t, i) => ({
+              id: t.id || ('tab_' + (i + 1)),
+              name: t.name || `Feuille ${i + 1}`,
+              rows: Math.max(15, Number(t.rows) || 25),
+              cols: Math.max(8, Number(t.cols) || 10),
+              cells: t.cells && typeof t.cells === 'object' ? JSON.parse(JSON.stringify(t.cells)) : {}
+            }))
+          : [{
+              id: 'tab_1',
+              name: 'Feuille 1',
+              rows: Math.max(15, Number(doc.rows) || 25),
+              cols: Math.max(8, Number(doc.cols) || 10),
+              cells: doc.cells && typeof doc.cells === 'object' ? JSON.parse(JSON.stringify(doc.cells)) : {}
+            }];
+        workbook = {
+          title: doc.title || fileMeta.name.replace(/\.foxsheet$/i, ''),
+          activeTab: Math.max(0, Math.min(tabs.length - 1, Number(doc.activeTab) || 0)),
+          tabs
+        };
+        sheet = workbook.tabs[workbook.activeTab];
+        dirty = false;
+        activePos = { r: 0, c: 0 };
+        anchorPos = { r: 0, c: 0 };
+        editingPos = null;
+        closeColorPopover();
+        titleInput.value = workbook.title;
+        saveStateEl.textContent = 'Enregistré';
+        if (!modalEl.open) modalEl.showModal();
+        renderPaletteBars();
+        renderTabs();
+        renderGrid();
+      }
+
+      document.getElementById('add-foxsheet-btn').addEventListener('click', createNew);
+      return { open, createNew, save, close, handleKey };
+    })();
+
+    // ---------------------------------------------------------- Éditeur de Schéma / Graphe (mini-Visio) & Éditeur .foxdoc
+    const FoxdayDiagram = (function () {
+      const COLORS = {
+        white:  { bg: '#ffffff', border: '#334155', text: '#0f172a' },
+        blue:   { bg: '#dbeafe', border: '#2563eb', text: '#1e3a8a' },
+        yellow: { bg: '#fef9c3', border: '#ca8a04', text: '#713f12' },
+        green:  { bg: '#dcfce7', border: '#16a34a', text: '#14532d' },
+        red:    { bg: '#fee2e2', border: '#dc2626', text: '#7f1d1d' },
+        purple: { bg: '#f3e8ff', border: '#7c3aed', text: '#4c1d95' }
+      };
+      const modalEl = document.getElementById('diagram-modal');
+      const titleInput = document.getElementById('dg-title-input');
+      const addBoxBtn = document.getElementById('dg-add-box-btn');
+      const addTextBtn = document.getElementById('dg-add-text-btn');
+      const edgeModeBtns = Array.from(modalEl.querySelectorAll('[data-dg-edge-kind]'));
+      const flipArcBtn = document.getElementById('dg-flip-arc-btn');
+      const delBtn = document.getElementById('dg-del-btn');
+      const zoomOutBtn = document.getElementById('dg-zoom-out');
+      const zoomInBtn = document.getElementById('dg-zoom-in');
+      const zoomLabel = document.getElementById('dg-zoom-label');
+      const exportSvgBtn = document.getElementById('dg-export-svg-btn');
+      const cancelBtn = document.getElementById('dg-cancel-btn');
+      const applyBtn = document.getElementById('dg-apply-btn');
+      const stageWrap = document.getElementById('dg-stage-wrap');
+      const stage = document.getElementById('dg-stage');
+      const svgEl = document.getElementById('dg-svg');
+      const countsEl = document.getElementById('dg-counts');
+
+      let state = null; // { title, nodes: [{id,x,y,w,h,text,color}], edges: [{id,from,to,label,color}] }
+      let onSaveCb = null;
+      let selectedNodeId = null;
+      let selectedEdgeId = null;
+      let connectMode = false;
+      let activeEdgeKind = 'arrow'; // 'arrow' | 'line' | 'arc'
+      let connectSourceId = null;
+      let zoom = 1;
+      let dragInfo = null; // move, resize, link
+
+      function updateEdgeModeUI() {
+        edgeModeBtns.forEach(b => {
+          b.classList.toggle('active', connectMode && b.dataset.dgEdgeKind === activeEdgeKind);
+        });
+      }
+      function edgeGeometry(a, b, kind, flip) {
+        const bCx = b.x + b.w / 2, bCy = b.y + b.h / 2;
+        const aCx = a.x + a.w / 2, aCy = a.y + a.h / 2;
+        const p1 = anchorPoint(a, bCx, bCy);
+        const p2 = anchorPoint(b, aCx, aCy);
+        if (kind !== 'arc') {
+          return { p1, p2, d: null, mx: (p1.x + p2.x) / 2, my: (p1.y + p2.y) / 2 };
+        }
+        const dx = p2.x - p1.x, dy = p2.y - p1.y;
+        const dist = Math.max(1, Math.hypot(dx, dy));
+        const nx = -dy / dist, ny = dx / dist;
+        const bend = Math.max(36, Math.min(120, dist * 0.28)) * (flip ? -1 : 1);
+        const cx = (p1.x + p2.x) / 2 + nx * bend;
+        const cy = (p1.y + p2.y) / 2 + ny * bend;
+        const mx = 0.25 * p1.x + 0.5 * cx + 0.25 * p2.x;
+        const my = 0.25 * p1.y + 0.5 * cy + 0.25 * p2.y;
+        return { p1, p2, d: `M ${p1.x.toFixed(1)} ${p1.y.toFixed(1)} Q ${cx.toFixed(1)} ${cy.toFixed(1)} ${p2.x.toFixed(1)} ${p2.y.toFixed(1)}`, mx, my };
+      }
+
+      function uid(prefix) { return prefix + '_' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6); }
+      function colorOf(c) { return COLORS[c] || COLORS.white; }
+
+      function anchorPoint(box, targetX, targetY) {
+        const cx = box.x + box.w / 2;
+        const cy = box.y + box.h / 2;
+        const dx = targetX - cx;
+        const dy = targetY - cy;
+        if (dx === 0 && dy === 0) return { x: cx, y: cy };
+        const hw = box.w / 2 + 2;
+        const hh = box.h / 2 + 2;
+        const tx = Math.abs(dx) > 0.001 ? hw / Math.abs(dx) : Infinity;
+        const ty = Math.abs(dy) > 0.001 ? hh / Math.abs(dy) : Infinity;
+        const t = Math.min(tx, ty);
+        return { x: cx + dx * t, y: cy + dy * t };
+      }
+
+      function measureNodeSize(n) {
+        const el = stage.querySelector(`.dg-node[data-id="${n.id}"]`);
+        if (el) {
+          const minW = n.shape === 'text' ? 70 : 120;
+          n.w = Math.max(minW, Math.round(el.offsetWidth));
+          n.h = Math.max(30, Math.round(el.offsetHeight));
+        } else {
+          n.w = n.w || (n.shape === 'text' ? 140 : 180);
+          n.h = n.h || (n.shape === 'text' ? 36 : 54);
+        }
+      }
+
+      function syncAllNodeSizes() {
+        if (!state) return;
+        state.nodes.forEach(measureNodeSize);
+      }
+
+      function renderEdges() {
+        if (!state) return;
+        const byId = new Map(state.nodes.map(n => [n.id, n]));
+        let defs = '<defs>';
+        const arrowColors = { '#2563eb': 'blue', '#334155': 'dark', '#dc2626': 'red', '#16a34a': 'green', '#ea580c': 'orange', '#7c3aed': 'purple' };
+        Object.entries(arrowColors).forEach(([hex, name]) => {
+          defs += `<marker id="dg-arr-${name}" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="${hex}"/></marker>`;
+        });
+        defs += '</defs>';
+
+        let body = '';
+        state.edges.forEach(edge => {
+          const a = byId.get(edge.from);
+          const b = byId.get(edge.to);
+          if (!a || !b) return;
+          const kind = edge.kind || 'arrow';
+          const geom = edgeGeometry(a, b, kind, !!edge.flip);
+          const stroke = edge.color || '#2563eb';
+          const arrName = arrowColors[stroke] || 'blue';
+          const sel = edge.id === selectedEdgeId;
+          const sw = sel ? 3.2 : 2;
+          const markerAttr = kind === 'line' ? '' : ` marker-end="url(#dg-arr-${sel ? 'orange' : arrName})"`;
+          if (geom.d) {
+            body += `<path class="dg-edge-hit" data-edge-id="${edge.id}" d="${geom.d}" fill="none" stroke="transparent" stroke-width="14"/>`;
+            body += `<path d="${geom.d}" fill="none" stroke="${sel ? '#ea580c' : stroke}" stroke-width="${sw}"${markerAttr}/>`;
+          } else {
+            body += `<line class="dg-edge-hit" data-edge-id="${edge.id}" x1="${geom.p1.x.toFixed(1)}" y1="${geom.p1.y.toFixed(1)}" x2="${geom.p2.x.toFixed(1)}" y2="${geom.p2.y.toFixed(1)}" stroke="transparent" stroke-width="14"/>`;
+            body += `<line x1="${geom.p1.x.toFixed(1)}" y1="${geom.p1.y.toFixed(1)}" x2="${geom.p2.x.toFixed(1)}" y2="${geom.p2.y.toFixed(1)}" stroke="${sel ? '#ea580c' : stroke}" stroke-width="${sw}"${markerAttr}/>`;
+          }
+          if (edge.label) {
+            const mx = geom.mx, my = geom.my;
+            const tw = Math.max(36, edge.label.length * 6.8 + 14);
+            body += `<g class="dg-edge-label-wrap" data-edge-id="${edge.id}"><rect x="${(mx - tw / 2).toFixed(1)}" y="${(my - 11).toFixed(1)}" width="${tw.toFixed(1)}" height="22" rx="6" fill="#ffffff" stroke="${sel ? '#ea580c' : stroke}" stroke-width="1.2"/><text x="${mx.toFixed(1)}" y="${(my + 4).toFixed(1)}" text-anchor="middle" font-size="11.5" font-family="Inter,Arial,sans-serif" font-weight="600" fill="#0f172a">${escapeHTML(edge.label)}</text></g>`;
+          }
+        });
+
+        if (dragInfo && dragInfo.type === 'link') {
+          const src = byId.get(dragInfo.sourceId);
+          if (src) {
+            const p1 = anchorPoint(src, dragInfo.curX, dragInfo.curY);
+            const mk = activeEdgeKind === 'line' ? '' : ' marker-end="url(#dg-arr-blue)"';
+            body += `<line x1="${p1.x.toFixed(1)}" y1="${p1.y.toFixed(1)}" x2="${dragInfo.curX.toFixed(1)}" y2="${dragInfo.curY.toFixed(1)}" stroke="#2563eb" stroke-width="2" stroke-dasharray="6 4"${mk}/>`;
+          }
+        }
+        svgEl.innerHTML = defs + body;
+      }
+
+      function renderAllNodes() {
+        stage.querySelectorAll('.dg-node').forEach(el => el.remove());
+        if (!state) return;
+        state.nodes.forEach(n => {
+          const col = colorOf(n.color);
+          const isText = n.shape === 'text';
+          const el = document.createElement('div');
+          el.className = 'dg-node' + (isText ? ' shape-text' : '') + (n.id === selectedNodeId ? ' selected' : '') + (n.id === connectSourceId ? ' connect-src' : '');
+          el.dataset.id = n.id;
+          el.style.left = n.x + 'px';
+          el.style.top = n.y + 'px';
+          if (n.w) el.style.width = n.w + 'px';
+          if (!isText) {
+            el.style.background = col.bg;
+            el.style.borderColor = col.border;
+          }
+          el.style.color = isText && n.color && n.color !== 'white' ? col.border : col.text;
+
+          const txt = document.createElement('div');
+          txt.className = 'dg-node-text';
+          txt.textContent = n.text || '';
+          el.appendChild(txt);
+
+          const handle = document.createElement('div');
+          handle.className = 'dg-node-link-handle';
+          handle.title = 'Glisser vers une autre boîte pour tracer une flèche';
+          handle.textContent = '➜';
+          el.appendChild(handle);
+
+          const rsz = document.createElement('div');
+          rsz.className = 'dg-node-resize';
+          rsz.title = 'Tirer pour ajuster la largeur';
+          el.appendChild(rsz);
+
+          el.addEventListener('dblclick', (e) => {
+            e.stopPropagation();
+            selectedNodeId = n.id; selectedEdgeId = null;
+            el.classList.add('editing', 'selected');
+            txt.contentEditable = 'true';
+            txt.focus();
+            const r = document.createRange(); r.selectNodeContents(txt);
+            const s = window.getSelection(); s.removeAllRanges(); s.addRange(r);
+          });
+          txt.addEventListener('input', () => {
+            n.text = txt.innerText.replace(/\r\n?/g, '\n');
+            measureNodeSize(n);
+            renderEdges();
+          });
+          txt.addEventListener('blur', () => {
+            txt.contentEditable = 'false';
+            el.classList.remove('editing');
+            n.text = txt.innerText.replace(/\r\n?/g, '\n').trim() || 'Boîte';
+            txt.textContent = n.text;
+            measureNodeSize(n);
+            renderEdges();
+          });
+          txt.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); txt.blur(); }
+          });
+
+          stage.appendChild(el);
+          measureNodeSize(n);
+        });
+        countsEl.textContent = `${state.nodes.length} boîte${state.nodes.length > 1 ? 's' : ''} · ${state.edges.length} flèche${state.edges.length > 1 ? 's' : ''}`;
+        renderEdges();
+      }
+
+      function stageCoords(e) {
+        const rect = stage.getBoundingClientRect();
+        return { x: (e.clientX - rect.left) / zoom, y: (e.clientY - rect.top) / zoom };
+      }
+
+      function addNodeAt(x, y, text, shape) {
+        const isText = shape === 'text';
+        const n = {
+          id: uid('n'),
+          shape: isText ? 'text' : 'box',
+          x: Math.max(20, Math.round(x)),
+          y: Math.max(20, Math.round(y)),
+          w: isText ? 160 : 190,
+          h: isText ? 36 : 52,
+          text: text || (isText ? 'Texte libre' : 'Nouvelle étape'),
+          color: 'white'
+        };
+        state.nodes.push(n);
+        selectedNodeId = n.id; selectedEdgeId = null;
+        renderAllNodes();
+        const el = stage.querySelector(`.dg-node[data-id="${n.id}"]`);
+        if (el) el.dispatchEvent(new MouseEvent('dblclick', { bubbles: true }));
+      }
+
+      function addEdge(fromId, toId, kind) {
+        if (!fromId || !toId || fromId === toId) return;
+        const k = kind || activeEdgeKind || 'arrow';
+        const exists = state.edges.find(e => e.from === fromId && e.to === toId);
+        if (exists) { exists.kind = k; selectedEdgeId = exists.id; selectedNodeId = null; renderEdges(); return; }
+        const edge = { id: uid('e'), from: fromId, to: toId, kind: k, flip: false, label: '', color: '#2563eb' };
+        state.edges.push(edge);
+        selectedEdgeId = edge.id; selectedNodeId = null;
+        countsEl.textContent = `${state.nodes.length} forme${state.nodes.length > 1 ? 's' : ''} · ${state.edges.length} lien${state.edges.length > 1 ? 's' : ''}`;
+        renderEdges();
+      }
+
+      stage.addEventListener('pointerdown', (e) => {
+        if (e.button !== 0 || !state) return;
+        const edgeHit = e.target.closest('[data-edge-id]');
+        if (edgeHit) {
+          e.stopPropagation();
+          selectedEdgeId = edgeHit.dataset.edgeId;
+          selectedNodeId = null;
+          renderAllNodes();
+          return;
+        }
+        const nodeEl = e.target.closest('.dg-node');
+        if (!nodeEl) {
+          selectedNodeId = null; selectedEdgeId = null; connectSourceId = null;
+          renderAllNodes();
+          return;
+        }
+        if (nodeEl.classList.contains('editing')) return;
+        const node = state.nodes.find(x => x.id === nodeEl.dataset.id);
+        if (!node) return;
+
+        if (e.target.closest('.dg-node-link-handle')) {
+          e.preventDefault(); e.stopPropagation();
+          const pt = stageCoords(e);
+          dragInfo = { type: 'link', sourceId: node.id, curX: pt.x, curY: pt.y };
+          renderEdges();
+          return;
+        }
+        if (connectMode) {
+          e.preventDefault(); e.stopPropagation();
+          if (!connectSourceId) {
+            connectSourceId = node.id;
+            selectedNodeId = node.id;
+            renderAllNodes();
+            showToast('Clique maintenant sur la boîte de destination');
+          } else {
+            addEdge(connectSourceId, node.id, activeEdgeKind);
+            connectSourceId = null;
+            connectMode = false;
+            updateEdgeModeUI();
+            renderAllNodes();
+          }
+          return;
+        }
+        selectedNodeId = node.id; selectedEdgeId = null;
+        stage.querySelectorAll('.dg-node').forEach(el => el.classList.toggle('selected', el.dataset.id === selectedNodeId));
+        renderEdges();
+
+        const pt = stageCoords(e);
+        if (e.target.closest('.dg-node-resize')) {
+          e.preventDefault(); e.stopPropagation();
+          dragInfo = { type: 'resize', node, el: nodeEl, startX: pt.x, startW: node.w || nodeEl.offsetWidth };
+          return;
+        }
+        e.preventDefault();
+        dragInfo = { type: 'move', node, el: nodeEl, offX: pt.x - node.x, offY: pt.y - node.y };
+      });
+
+      stage.addEventListener('dblclick', (e) => {
+        if (!state) return;
+        const edgeHit = e.target.closest('[data-edge-id]');
+        if (edgeHit) {
+          e.stopPropagation();
+          const edge = state.edges.find(x => x.id === edgeHit.dataset.edgeId);
+          if (!edge) return;
+          const next = prompt('Texte sur la flèche (laisser vide pour aucun) :', edge.label || '');
+          if (next !== null) { edge.label = next.trim(); renderEdges(); }
+          return;
+        }
+        if (e.target.closest('.dg-node')) return;
+        const pt = stageCoords(e);
+        addNodeAt(pt.x - 90, pt.y - 24);
+      });
+
+      window.addEventListener('pointermove', (e) => {
+        if (!dragInfo || !state) return;
+        const pt = stageCoords(e);
+        if (dragInfo.type === 'move') {
+          dragInfo.node.x = Math.max(10, Math.round((pt.x - dragInfo.offX) / 5) * 5);
+          dragInfo.node.y = Math.max(10, Math.round((pt.y - dragInfo.offY) / 5) * 5);
+          dragInfo.el.style.left = dragInfo.node.x + 'px';
+          dragInfo.el.style.top = dragInfo.node.y + 'px';
+          measureNodeSize(dragInfo.node);
+          renderEdges();
+        } else if (dragInfo.type === 'resize') {
+          const nw = Math.max(120, Math.min(460, Math.round(dragInfo.startW + (pt.x - dragInfo.startX))));
+          dragInfo.node.w = nw;
+          dragInfo.el.style.width = nw + 'px';
+          measureNodeSize(dragInfo.node);
+          renderEdges();
+        } else if (dragInfo.type === 'link') {
+          dragInfo.curX = pt.x; dragInfo.curY = pt.y;
+          renderEdges();
+        }
+      });
+
+      window.addEventListener('pointerup', (e) => {
+        if (!dragInfo || !state) return;
+        const d = dragInfo;
+        dragInfo = null;
+        if (d.type === 'link') {
+          const targetEl = document.elementFromPoint(e.clientX, e.clientY)?.closest('.dg-node');
+          if (targetEl && targetEl.dataset.id !== d.sourceId) addEdge(d.sourceId, targetEl.dataset.id);
+          else renderEdges();
+        }
+      });
+
+      // Clic simple sur une flèche déjà sélectionnée : proposer le texte si double clic, ou suppression
+      function deleteSelected() {
+        if (!state) return;
+        if (selectedNodeId) {
+          state.nodes = state.nodes.filter(n => n.id !== selectedNodeId);
+          state.edges = state.edges.filter(e => e.from !== selectedNodeId && e.to !== selectedNodeId);
+          selectedNodeId = null;
+          renderAllNodes();
+        } else if (selectedEdgeId) {
+          state.edges = state.edges.filter(e => e.id !== selectedEdgeId);
+          selectedEdgeId = null;
+          renderAllNodes();
+        }
+      }
+
+      modalEl.addEventListener('keydown', (e) => {
+        const active = document.activeElement;
+        if (active && (active.matches('input, textarea') || active.isContentEditable)) return;
+        if (e.key === 'Delete' || e.key === 'Backspace') { e.preventDefault(); deleteSelected(); }
+      });
+
+      addBoxBtn.addEventListener('click', () => {
+        if (!state) return;
+        const offset = (state.nodes.length % 6) * 28;
+        addNodeAt((stageWrap.scrollLeft + 140 + offset) / zoom, (stageWrap.scrollTop + 90 + offset) / zoom, 'Nouvelle étape', 'box');
+      });
+      addTextBtn.addEventListener('click', () => {
+        if (!state) return;
+        const offset = (state.nodes.length % 6) * 28;
+        addNodeAt((stageWrap.scrollLeft + 160 + offset) / zoom, (stageWrap.scrollTop + 110 + offset) / zoom, 'Texte libre', 'text');
+      });
+      edgeModeBtns.forEach(btn => {
+        btn.addEventListener('click', () => {
+          if (!state) return;
+          const kind = btn.dataset.dgEdgeKind;
+          activeEdgeKind = kind;
+          if (selectedEdgeId) {
+            const ed = state.edges.find(x => x.id === selectedEdgeId);
+            if (ed) { ed.kind = kind; renderEdges(); return; }
+          }
+          connectMode = !(connectMode && btn.classList.contains('active'));
+          connectSourceId = null;
+          updateEdgeModeUI();
+          const labels = { arrow: 'Flèche', line: 'Bâton', arc: 'Arc' };
+          if (connectMode) showToast(`Mode ${labels[kind]} : clique sur la forme de départ, puis celle d'arrivée`);
+          renderAllNodes();
+        });
+      });
+      flipArcBtn.addEventListener('click', () => {
+        if (!state || !selectedEdgeId) { showToast('Sélectionne d\'abord un arc pour inverser sa courbure.'); return; }
+        const ed = state.edges.find(x => x.id === selectedEdgeId);
+        if (!ed) return;
+        ed.kind = 'arc';
+        ed.flip = !ed.flip;
+        renderEdges();
+      });
+      delBtn.addEventListener('click', deleteSelected);
+      modalEl.querySelectorAll('[data-dg-color]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          if (!state) return;
+          const cname = btn.dataset.dgColor;
+          if (selectedNodeId) {
+            const n = state.nodes.find(x => x.id === selectedNodeId);
+            if (n) { n.color = cname; renderAllNodes(); }
+          } else if (selectedEdgeId) {
+            const ed = state.edges.find(x => x.id === selectedEdgeId);
+            if (ed) { ed.color = colorOf(cname).border; renderEdges(); }
+          } else {
+            showToast('Sélectionne d\'abord une boîte ou une flèche.');
+          }
+        });
+      });
+      function applyZoom(z) {
+        zoom = Math.max(0.5, Math.min(1.8, Math.round(z * 10) / 10));
+        stage.style.transform = `scale(${zoom})`;
+        zoomLabel.textContent = Math.round(zoom * 100) + '%';
+      }
+      zoomOutBtn.addEventListener('click', () => applyZoom(zoom - 0.1));
+      zoomInBtn.addEventListener('click', () => applyZoom(zoom + 0.1));
+
+      // Rendu SVG vectoriel autonome (pour aperçu dans .foxdoc, Export .svg Visio, et Partage .html)
+      function toSVG(diagram) {
+        const nodes = (diagram && Array.isArray(diagram.nodes)) ? diagram.nodes : [];
+        const edges = (diagram && Array.isArray(diagram.edges)) ? diagram.edges : [];
+        if (!nodes.length) {
+          return '<svg xmlns="http://www.w3.org/2000/svg" width="420" height="72" viewBox="0 0 420 72"><rect width="420" height="72" rx="10" fill="#f8fafc" stroke="#cbd5e1" stroke-dasharray="5 4"/><text x="210" y="41" text-anchor="middle" font-family="Inter,Arial,sans-serif" font-size="13" fill="#64748b">Schéma vide — clique sur « ✎ Éditer » pour ajouter des boîtes et flèches</text></svg>';
+        }
+        const pad = 42;
+        let minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity;
+        nodes.forEach(n => {
+          const w = n.w || 180, h = n.h || 54;
+          minX = Math.min(minX, n.x); minY = Math.min(minY, n.y);
+          maxX = Math.max(maxX, n.x + w); maxY = Math.max(maxY, n.y + h);
+        });
+        const vbX = Math.floor(minX - pad), vbY = Math.floor(minY - pad);
+        const vbW = Math.max(260, Math.ceil(maxX - minX + pad * 2));
+        const vbH = Math.max(120, Math.ceil(maxY - minY + pad * 2));
+        const byId = new Map(nodes.map(n => [n.id, { ...n, w: n.w || 180, h: n.h || 54 }]));
+
+        const usedColors = new Set(edges.map(e => e.color || '#2563eb'));
+        let defs = '<defs>';
+        const mkId = (hex) => 'arr_' + hex.replace(/[^a-z0-9]/gi, '');
+        usedColors.forEach(hex => {
+          defs += `<marker id="${mkId(hex)}" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="${hex}"/></marker>`;
+        });
+        defs += '</defs>';
+
+        let out = `<svg xmlns="http://www.w3.org/2000/svg" width="${vbW}" height="${vbH}" viewBox="${vbX} ${vbY} ${vbW} ${vbH}" style="background:#ffffff;">${defs}`;
+        edges.forEach(edge => {
+          const a = byId.get(edge.from), b = byId.get(edge.to);
+          if (!a || !b) return;
+          const kind = edge.kind || 'arrow';
+          const geom = edgeGeometry(a, b, kind, !!edge.flip);
+          const col = edge.color || '#2563eb';
+          const mkAttr = kind === 'line' ? '' : ` marker-end="url(#${mkId(col)})"`;
+          if (geom.d) {
+            out += `<path d="${geom.d}" fill="none" stroke="${col}" stroke-width="2"${mkAttr}/>`;
+          } else {
+            out += `<line x1="${geom.p1.x.toFixed(1)}" y1="${geom.p1.y.toFixed(1)}" x2="${geom.p2.x.toFixed(1)}" y2="${geom.p2.y.toFixed(1)}" stroke="${col}" stroke-width="2"${mkAttr}/>`;
+          }
+          if (edge.label) {
+            const mx = geom.mx, my = geom.my;
+            const tw = Math.max(36, edge.label.length * 6.8 + 14);
+            out += `<rect x="${(mx - tw / 2).toFixed(1)}" y="${(my - 11).toFixed(1)}" width="${tw.toFixed(1)}" height="22" rx="6" fill="#ffffff" stroke="${col}" stroke-width="1.2"/>`;
+            out += `<text x="${mx.toFixed(1)}" y="${(my + 4).toFixed(1)}" text-anchor="middle" font-family="Inter,Arial,sans-serif" font-size="11.5" font-weight="600" fill="#0f172a">${escapeHTML(edge.label)}</text>`;
+          }
+        });
+        byId.forEach(n => {
+          const c = colorOf(n.color);
+          const isText = n.shape === 'text';
+          if (!isText) {
+            out += `<rect x="${n.x}" y="${n.y}" width="${n.w}" height="${n.h}" rx="9" fill="${c.bg}" stroke="${c.border}" stroke-width="2"/>`;
+          }
+          const txtFill = isText && n.color && n.color !== 'white' ? c.border : c.text;
+          const approxChars = Math.max(10, Math.floor((n.w - 16) / 7.2));
+          const lines = [];
+          String(n.text || '').split('\n').forEach(para => {
+            if (!para) { lines.push(''); return; }
+            let cur = '';
+            para.split(/\s+/).forEach(word => {
+              if (!cur) cur = word;
+              else if ((cur + ' ' + word).length <= approxChars) cur += ' ' + word;
+              else { lines.push(cur); cur = word; }
+            });
+            if (cur) lines.push(cur);
+          });
+          const lh = 17;
+          const startY = n.y + Math.max(18, (n.h - (lines.length - 1) * lh) / 2 + 4);
+          lines.forEach((ln, idx) => {
+            out += `<text x="${n.x + (isText ? 6 : 11)}" y="${(startY + idx * lh).toFixed(1)}" font-family="Inter,Arial,sans-serif" font-size="13" fill="${txtFill}">${escapeHTML(ln)}</text>`;
+          });
+        });
+        out += '</svg>';
+        return out;
+      }
+
+      exportSvgBtn.addEventListener('click', () => {
+        if (!state) return;
+        syncAllNodeSizes();
+        const svg = toSVG(state);
+        const slug = (titleInput.value.trim() || 'schema').replace(/[^\p{L}\p{N}_-]+/gu, '-');
+        downloadFile(slug + '.svg', svg, 'image/svg+xml;charset=utf-8');
+        showToast('Schéma exporté en .svg (ouvrable dans Visio ou un navigateur)');
+      });
+
+      function close(save) {
+        if (save && state && onSaveCb) {
+          syncAllNodeSizes();
+          state.title = titleInput.value.trim() || 'Schéma';
+          onSaveCb(JSON.parse(JSON.stringify(state)));
+        }
+        state = null; onSaveCb = null; dragInfo = null; connectMode = false; connectSourceId = null;
+        updateEdgeModeUI();
+        if (modalEl.open) modalEl.close();
+      }
+      cancelBtn.addEventListener('click', () => close(false));
+      applyBtn.addEventListener('click', () => close(true));
+
+      function open(initialDiagram, onSave) {
+        state = initialDiagram
+          ? JSON.parse(JSON.stringify(initialDiagram))
+          : {
+              title: 'Nouveau schéma',
+              nodes: [
+                { id: uid('n'), shape: 'box', x: 140, y: 70, w: 200, h: 54, text: 'Étape 1 : Risque / Départ', color: 'blue' },
+                { id: uid('n'), shape: 'box', x: 140, y: 190, w: 200, h: 54, text: 'Étape 2 : Contrôle / Action', color: 'white' }
+              ],
+              edges: []
+            };
+        if (!initialDiagram && state.nodes.length === 2) {
+          state.edges.push({ id: uid('e'), from: state.nodes[0].id, to: state.nodes[1].id, kind: 'arrow', flip: false, label: '', color: '#2563eb' });
+        }
+        onSaveCb = onSave;
+        selectedNodeId = null; selectedEdgeId = null; connectMode = false; connectSourceId = null;
+        activeEdgeKind = 'arrow';
+        updateEdgeModeUI();
+        titleInput.value = state.title || 'Schéma';
+        applyZoom(1);
+        if (!modalEl.open) modalEl.showModal();
+        renderAllNodes();
+      }
+
+      return { open, close, toSVG };
+    })();
+
+    const FoxdayFoxdoc = (function () {
+      const FORMAT = 'foxday-foxdoc';
+      const modalEl = document.getElementById('foxdoc-modal');
+      const closeBtn = document.getElementById('fd-close-btn');
+      const titleInput = document.getElementById('fd-title-input');
+      const saveStateEl = document.getElementById('fd-save-state');
+      const saveBtn = document.getElementById('fd-save-btn');
+      const shareHtmlBtn = document.getElementById('fd-share-html-btn');
+      const outlineToggleBtn = document.getElementById('fd-outline-toggle');
+      const workspaceEl = document.getElementById('fd-workspace');
+      const outlineListEl = document.getElementById('fd-outline-list');
+      const editorEl = document.getElementById('fd-editor');
+      const toolbarEl = document.getElementById('fd-toolbar');
+      const blockFmtSel = document.getElementById('fd-block-fmt');
+      const fontFamilySel = document.getElementById('fd-font-family');
+      const fontSizeSel = document.getElementById('fd-font-size');
+      const foreColorInput = document.getElementById('fd-fore-color');
+      const insCycleTableBtn = document.getElementById('fd-ins-cycle-table');
+      const tblAddRowBtn = document.getElementById('fd-tbl-add-row');
+      const tblAddColBtn = document.getElementById('fd-tbl-add-col');
+      const tblDelRowBtn = document.getElementById('fd-tbl-del-row');
+      const insImgBtn = document.getElementById('fd-ins-img-btn');
+      const imgInput = document.getElementById('fd-img-input');
+      const insBookmarkBtn = document.getElementById('fd-ins-bookmark-btn');
+      const insDiagramBtn = document.getElementById('fd-ins-diagram-btn');
+      const searchInput = document.getElementById('fd-search-input');
+      const searchCountEl = document.getElementById('fd-search-count');
+      const searchPrevBtn = document.getElementById('fd-search-prev');
+      const searchNextBtn = document.getElementById('fd-search-next');
+      const searchClearBtn = document.getElementById('fd-search-clear');
+
+      let currentMeta = null;
+      let diagrams = {};
+      let dirty = false;
+      let autoSaveTimer = null;
+      let findHits = [];
+      let findIdx = -1;
+
+      function markDirty() {
+        dirty = true;
+        saveStateEl.textContent = 'Modifié…';
+        clearTimeout(autoSaveTimer);
+        autoSaveTimer = setTimeout(() => { save(true); }, 1800);
+      }
+
+      function stripFindMarks(root) {
+        root.querySelectorAll('mark.fd-find-hit').forEach(mk => {
+          const parent = mk.parentNode;
+          while (mk.firstChild) parent.insertBefore(mk.firstChild, mk);
+          mk.remove();
+          parent.normalize();
+        });
+      }
+
+      function runFind(query) {
+        stripFindMarks(editorEl);
+        findHits = [];
+        findIdx = -1;
+        const q = String(query || '').trim();
+        if (!q) { searchCountEl.textContent = ''; return; }
+        const qLow = q.toLowerCase();
+        const walker = document.createTreeWalker(editorEl, NodeFilter.SHOW_TEXT, {
+          acceptNode(node) {
+            if (!node.nodeValue || !node.nodeValue.trim()) return NodeFilter.FILTER_REJECT;
+            if (node.parentElement && node.parentElement.closest('.fd-diagram-block')) return NodeFilter.FILTER_REJECT;
+            return node.nodeValue.toLowerCase().includes(qLow) ? NodeFilter.FILTER_ACCEPT : NodeFilter.FILTER_REJECT;
+          }
+        });
+        const textNodes = [];
+        let cur;
+        while ((cur = walker.nextNode())) textNodes.push(cur);
+
+        textNodes.forEach(tn => {
+          const val = tn.nodeValue;
+          const low = val.toLowerCase();
+          const frag = document.createDocumentFragment();
+          let pos = 0, idx;
+          while ((idx = low.indexOf(qLow, pos)) !== -1) {
+            if (idx > pos) frag.appendChild(document.createTextNode(val.slice(pos, idx)));
+            const mk = document.createElement('mark');
+            mk.className = 'fd-find-hit';
+            mk.textContent = val.slice(idx, idx + q.length);
+            frag.appendChild(mk);
+            findHits.push(mk);
+            pos = idx + q.length;
+          }
+          if (pos < val.length) frag.appendChild(document.createTextNode(val.slice(pos)));
+          tn.parentNode.replaceChild(frag, tn);
+        });
+
+        if (findHits.length) {
+          jumpFind(0);
+        } else {
+          searchCountEl.textContent = '0 / 0';
+        }
+      }
+
+      function jumpFind(nextIdx) {
+        if (!findHits.length) { searchCountEl.textContent = searchInput.value.trim() ? '0 / 0' : ''; return; }
+        findIdx = ((nextIdx % findHits.length) + findHits.length) % findHits.length;
+        findHits.forEach((m, i) => m.classList.toggle('current', i === findIdx));
+        findHits[findIdx].scrollIntoView({ behavior: 'smooth', block: 'center' });
+        searchCountEl.textContent = `${findIdx + 1} / ${findHits.length}`;
+      }
+
+      function clearFind() {
+        searchInput.value = '';
+        stripFindMarks(editorEl);
+        findHits = []; findIdx = -1;
+        searchCountEl.textContent = '';
+      }
+
+      function focusSearch() {
+        searchInput.focus();
+        searchInput.select();
+      }
+
+      function refreshDiagramBlock(blockEl) {
+        const id = blockEl.dataset.diagramId;
+        const dg = diagrams[id];
+        if (!dg) return;
+        const titleEl = blockEl.querySelector('.fd-dg-name');
+        if (titleEl) titleEl.textContent = '🔀 ' + (dg.title || 'Schéma');
+        const prevEl = blockEl.querySelector('.fd-diagram-preview');
+        if (prevEl) prevEl.innerHTML = FoxdayDiagram.toSVG(dg);
+      }
+
+      function makeDiagramBlockEl(id) {
+        const dg = diagrams[id] || { title: 'Schéma', nodes: [], edges: [] };
+        diagrams[id] = dg;
+        const wrap = document.createElement('div');
+        wrap.className = 'fd-diagram-block';
+        wrap.contentEditable = 'false';
+        wrap.dataset.diagramId = id;
+        wrap.innerHTML = `
+          <div class="fd-diagram-bar">
+            <span class="fd-dg-name">🔀 ${escapeHTML(dg.title || 'Schéma')}</span>
+            <div class="fd-diagram-bar-actions">
+              <button type="button" data-fd-dg-edit="1">✎ Éditer le schéma</button>
+              <button type="button" data-fd-dg-svg="1" title="Exporter en SVG (Visio)">⬇ .svg</button>
+              <button type="button" data-fd-dg-del="1" title="Supprimer ce schéma">✕</button>
+            </div>
+          </div>
+          <div class="fd-diagram-preview" title="Cliquer pour éditer le schéma">${FoxdayDiagram.toSVG(dg)}</div>
+        `;
+        return wrap;
+      }
+
+      function insertHtmlAtSelection(html) {
+        editorEl.focus();
+        document.execCommand('insertHTML', false, html);
+        markDirty();
+        renderOutline();
+      }
+
+      function insertNodeInEditor(node) {
+        editorEl.focus();
+        const sel = window.getSelection();
+        if (sel && sel.rangeCount && editorEl.contains(sel.anchorNode)) {
+          const range = sel.getRangeAt(0);
+          range.deleteContents();
+          range.insertNode(node);
+          const p = document.createElement('p');
+          p.innerHTML = '<br>';
+          node.after(p);
+          const after = document.createRange();
+          after.setStart(p, 0); after.collapse(true);
+          sel.removeAllRanges(); sel.addRange(after);
+        } else {
+          editorEl.appendChild(node);
+          const p = document.createElement('p');
+          p.innerHTML = '<br>';
+          editorEl.appendChild(p);
+        }
+        markDirty();
+        renderOutline();
+      }
+
+      function makeBookmarkEl(label, id) {
+        const sp = document.createElement('span');
+        sp.className = 'fd-bookmark';
+        sp.contentEditable = 'false';
+        sp.dataset.bmId = id || ('bm_' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6));
+        sp.dataset.bmLabel = label;
+        sp.title = 'Double-clic pour renommer ce signet';
+        sp.innerHTML = `🔖 <span class="fd-bm-text">${escapeHTML(label)}</span><button type="button" class="fd-bm-del" title="Supprimer ce signet" aria-label="Supprimer ce signet">✕</button>`;
+        return sp;
+      }
+
+      function addBookmarkAtSelection() {
+        const sel = window.getSelection();
+        let prefill = '';
+        if (sel && sel.rangeCount && editorEl.contains(sel.anchorNode)) {
+          prefill = sel.toString().trim().slice(0, 60);
+        }
+        const raw = prompt('Nom du signet (apparaîtra dans le sommaire à gauche) :', prefill);
+        if (!raw || !raw.trim()) return;
+        const label = raw.trim();
+        const bm = makeBookmarkEl(label);
+        editorEl.focus();
+        if (sel && sel.rangeCount && editorEl.contains(sel.anchorNode)) {
+          const range = sel.getRangeAt(0);
+          range.collapse(true); // insère juste avant le texte sélectionné sans l'effacer
+          range.insertNode(bm);
+          const sp = document.createTextNode(' ');
+          bm.after(sp);
+          const after = document.createRange();
+          after.setStartAfter(sp); after.collapse(true);
+          sel.removeAllRanges(); sel.addRange(after);
+        } else {
+          const p = document.createElement('p');
+          p.appendChild(bm);
+          p.appendChild(document.createTextNode(' '));
+          editorEl.appendChild(p);
+        }
+        markDirty();
+        renderOutline();
+        showToast(`🔖 Signet "${label}" ajouté au sommaire`);
+      }
+
+      function renderOutline() {
+        const bms = [...editorEl.querySelectorAll('.fd-bookmark')];
+        outlineListEl.innerHTML = '';
+        if (!bms.length) {
+          outlineListEl.innerHTML = '<p style="font-size:0.76rem;color:var(--muted);padding:0.4rem;line-height:1.45;">Aucun signet.<br>Clique sur <strong>🔖 + Signet</strong> (ou <kbd>Alt</kbd>+<kbd>B</kbd>) pour ajouter un repère ici.</p>';
+          return;
+        }
+        bms.forEach(bm => {
+          const label = (bm.dataset.bmLabel || bm.querySelector('.fd-bm-text')?.textContent || 'Signet').trim();
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'fd-outline-item';
+          btn.textContent = '🔖 ' + label;
+          btn.title = label;
+          btn.addEventListener('click', () => {
+            bm.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            bm.classList.remove('fd-bm-flash');
+            void bm.offsetWidth;
+            bm.classList.add('fd-bm-flash');
+          });
+          outlineListEl.appendChild(btn);
+        });
+      }
+
+      function serializeCleanHtml() {
+        const clone = editorEl.cloneNode(true);
+        stripFindMarks(clone);
+        const usedDiagrams = {};
+        clone.querySelectorAll('.fd-diagram-block').forEach(blk => {
+          const id = blk.dataset.diagramId;
+          if (id && diagrams[id]) usedDiagrams[id] = diagrams[id];
+          const placeholder = document.createElement('div');
+          placeholder.className = 'fd-diagram-placeholder';
+          placeholder.dataset.diagramId = id;
+          blk.replaceWith(placeholder);
+        });
+        return { html: clone.innerHTML, diagrams: usedDiagrams };
+      }
+
+      function hydrateEditor(html, loadedDiagrams) {
+        diagrams = loadedDiagrams && typeof loadedDiagrams === 'object' ? JSON.parse(JSON.stringify(loadedDiagrams)) : {};
+        editorEl.innerHTML = html || '';
+        editorEl.querySelectorAll('.fd-diagram-placeholder').forEach(ph => {
+          const id = ph.dataset.diagramId;
+          if (id) ph.replaceWith(makeDiagramBlockEl(id));
+        });
+        renderOutline();
+      }
+
+      async function save(silent) {
+        if (!currentMeta) return;
+        clearTimeout(autoSaveTimer);
+        const baseName = (titleInput.value.trim() || 'Sans-titre').replace(/\.foxdoc$/i, '');
+        const fileName = baseName + '.foxdoc';
+        const { html, diagrams: usedDiagrams } = serializeCleanHtml();
+        const docObj = {
+          format: FORMAT,
+          version: 1,
+          title: baseName,
+          html,
+          diagrams: usedDiagrams,
+          updatedAt: new Date().toISOString()
+        };
+        const blob = new Blob([JSON.stringify(docObj)], { type: 'application/json' });
+        await VaultStore.put(currentMeta.id, { blob, name: fileName, mime: 'application/json', size: blob.size });
+        const stamp = new Date().toLocaleString('fr-FR', { dateStyle: 'short', timeStyle: 'short' });
+        currentMeta.name = fileName;
+        currentMeta.size = blob.size;
+        currentMeta.updatedAt = stamp;
+        persistVaultMeta();
+        dirty = false;
+        saveStateEl.textContent = 'Enregistré · ' + new Date().toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' });
+        saveNotes();
+        if (!silent) showToast(`📘 "${fileName}" enregistré (${fmtSize(blob.size)})`);
+      }
+
+      function exportStandaloneHtml() {
+        const baseName = (titleInput.value.trim() || 'Document').replace(/\.foxdoc$/i, '');
+        const { html, diagrams: usedDiagrams } = serializeCleanHtml();
+        const tmp = document.createElement('div');
+        tmp.innerHTML = html;
+        let secIdx = 0;
+        const toc = [];
+        tmp.querySelectorAll('.fd-diagram-placeholder').forEach(ph => {
+          const id = ph.dataset.diagramId;
+          const dg = usedDiagrams[id];
+          const fig = document.createElement('figure');
+          fig.className = 'dg-fig';
+          const cap = dg && dg.title ? dg.title : 'Schéma';
+          fig.innerHTML = `<figcaption>${escapeHTML(cap)}</figcaption><div class="dg-svg-wrap">${FoxdayDiagram.toSVG(dg)}</div>`;
+          ph.replaceWith(fig);
+        });
+        tmp.querySelectorAll('.fd-bookmark').forEach(bm => {
+          const label = (bm.dataset.bmLabel || bm.querySelector('.fd-bm-text')?.textContent || 'Signet').trim();
+          const secId = 'bm-' + (++secIdx);
+          bm.id = secId;
+          bm.removeAttribute('contenteditable');
+          bm.removeAttribute('title');
+          bm.querySelectorAll('.fd-bm-del').forEach(b => b.remove());
+          toc.push({ id: secId, label: '🔖 ' + label, lvl: 1 });
+        });
+        const tocHtml = toc.map(t => `<a class="toc-item lvl-${t.lvl}" href="#${t.id}">${escapeHTML(t.label)}</a>`).join('');
+        const standalone = `<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>${escapeHTML(baseName)} — Foxday</title>
+<style>
+  * { box-sizing: border-box; font-family: 'Inter', system-ui, -apple-system, sans-serif; }
+  body { margin: 0; background: #f6f7f9; color: #18181b; display: flex; min-height: 100vh; }
+  aside { width: 260px; flex-shrink: 0; background: #ffffff; border-right: 1px solid #e2e8f0; padding: 1rem 0.75rem; position: sticky; top: 0; height: 100vh; overflow-y: auto; }
+  aside h2 { margin: 0 0 0.65rem; font-size: 0.85rem; text-transform: uppercase; letter-spacing: 0.04em; color: #64748b; }
+  .sbox { display: flex; gap: 0.3rem; margin-bottom: 0.8rem; }
+  .sbox input { flex: 1; padding: 0.42rem 0.55rem; border: 1px solid #cbd5e1; border-radius: 8px; font-size: 0.84rem; }
+  .sbox span { font-size: 0.75rem; color: #64748b; align-self: center; min-width: 34px; text-align: right; }
+  .toc-item { display: block; padding: 0.3rem 0.45rem; border-radius: 6px; text-decoration: none; color: #18181b; font-size: 0.82rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .toc-item:hover { background: #f1f5f9; color: #ea580c; }
+  .toc-item.lvl-2 { padding-left: 0.9rem; color: #475569; font-size: 0.78rem; }
+  .toc-item.lvl-3 { padding-left: 1.35rem; color: #64748b; font-size: 0.76rem; }
+  main { flex: 1; min-width: 0; padding: 2rem clamp(1rem, 4vw, 3rem); }
+  article { max-width: 960px; margin: 0 auto; background: #ffffff; border: 1px solid #e2e8f0; border-radius: 14px; padding: 2rem clamp(1.2rem, 3vw, 2.6rem); line-height: 1.65; font-size: 15px; box-shadow: 0 2px 12px rgba(15,23,42,0.05); }
+  h1 { font-size: 1.7rem; color: #ea580c; border-bottom: 1px solid #e2e8f0; padding-bottom: 0.3rem; }
+  table { border-collapse: collapse; width: 100%; margin: 1rem 0; table-layout: fixed; }
+  th, td { border: 1px solid #e2e8f0; padding: 0.55rem 0.7rem; vertical-align: top; overflow-wrap: anywhere; }
+  th { background: #f1f5f9; text-align: left; }
+  table.fd-cycle-table col.fd-col-topic { width: 26%; }
+  table.fd-cycle-table td:first-child { font-weight: 700; background: #f8fafc; }
+  img { max-width: 100%; height: auto; border-radius: 8px; border: 1px solid #e2e8f0; }
+  figure.dg-fig { margin: 1rem 0; border: 1px solid #e2e8f0; border-radius: 12px; overflow: hidden; background: #ffffff; }
+  figure.dg-fig figcaption { padding: 0.45rem 0.75rem; background: #f8fafc; border-bottom: 1px solid #e2e8f0; font-weight: 700; font-size: 0.84rem; }
+  .dg-svg-wrap { padding: 0.65rem; overflow-x: auto; text-align: center; }
+  .dg-svg-wrap svg { max-width: 100%; height: auto; }
+  .fd-bookmark { display: inline-flex; align-items: center; gap: 0.25rem; padding: 0.08rem 0.48rem; margin-right: 0.25rem; border-radius: 999px; background: rgba(79,70,229,0.12); color: #4338ca; border: 1px solid rgba(79,70,229,0.3); font-size: 0.78rem; font-weight: 700; }
+  mark.hit { background: #fde047; color: #18181b; border-radius: 3px; padding: 0 2px; }
+  mark.hit.cur { background: #f97316; color: #ffffff; }
+  @media (max-width: 820px) { body { flex-direction: column; } aside { width: 100%; height: auto; position: static; border-right: none; border-bottom: 1px solid #e2e8f0; } }
+</style>
+</head>
+<body>
+  <aside>
+    <h2>📘 ${escapeHTML(baseName)}</h2>
+    <div class="sbox"><input id="q" type="search" placeholder="Chercher (Alt+F)…"><span id="cnt"></span></div>
+    <nav>${tocHtml || '<span style="font-size:0.8rem;color:#64748b;">Aucun signet</span>'}</nav>
+  </aside>
+  <main><article id="doc">${tmp.innerHTML}</article></main>
+<script>
+  const qEl = document.getElementById('q'), cntEl = document.getElementById('cnt'), docEl = document.getElementById('doc');
+  let hits = [], idx = -1;
+  function clear(){ docEl.querySelectorAll('mark.hit').forEach(m=>{ const p=m.parentNode; while(m.firstChild)p.insertBefore(m.firstChild,m); m.remove(); p.normalize(); }); hits=[]; idx=-1; cntEl.textContent=''; }
+  function go(n){ if(!hits.length)return; idx=((n%hits.length)+hits.length)%hits.length; hits.forEach((m,i)=>m.classList.toggle('cur',i===idx)); hits[idx].scrollIntoView({behavior:'smooth',block:'center'}); cntEl.textContent=(idx+1)+'/'+hits.length; }
+  qEl.addEventListener('input', ()=>{ clear(); const q=qEl.value.trim(); if(!q)return; const ql=q.toLowerCase(); const w=document.createTreeWalker(docEl,NodeFilter.SHOW_TEXT); const ns=[]; let c; while((c=w.nextNode())) if(c.nodeValue.toLowerCase().includes(ql)&&!c.parentElement.closest('svg')) ns.push(c); ns.forEach(tn=>{ const v=tn.nodeValue,l=v.toLowerCase(),f=document.createDocumentFragment(); let p=0,i; while((i=l.indexOf(ql,p))!==-1){ if(i>p)f.appendChild(document.createTextNode(v.slice(p,i))); const m=document.createElement('mark'); m.className='hit'; m.textContent=v.slice(i,i+q.length); f.appendChild(m); hits.push(m); p=i+q.length; } if(p<v.length)f.appendChild(document.createTextNode(v.slice(p))); tn.parentNode.replaceChild(f,tn); }); if(hits.length) go(0); else cntEl.textContent='0/0'; });
+  qEl.addEventListener('keydown', e=>{ if(e.key==='Enter'){ e.preventDefault(); go(idx+(e.shiftKey?-1:1)); } });
+  window.addEventListener('keydown', e=>{ if(e.altKey&&e.code==='KeyF'){ e.preventDefault(); qEl.focus(); qEl.select(); } });
+<\/script>
+</body>
+</html>`;
+        const slug = baseName.replace(/[^\p{L}\p{N}_-]+/gu, '-');
+        downloadFile(slug + '.html', standalone, 'text/html;charset=utf-8');
+        showToast(`📤 "${slug}.html" généré — prêt à partager à un ami !`);
+      }
+
+      // Ne pas perdre la sélection de texte quand on clique sur les boutons de la barre d'outils
+      toolbarEl.addEventListener('mousedown', (e) => {
+        if (e.target.closest('button')) e.preventDefault();
+      });
+      toolbarEl.addEventListener('click', (e) => {
+        const cmdBtn = e.target.closest('[data-fd-cmd]');
+        if (cmdBtn) {
+          editorEl.focus();
+          document.execCommand(cmdBtn.dataset.fdCmd, false, null);
+          markDirty();
+          return;
+        }
+        const hlBtn = e.target.closest('[data-fd-hl]');
+        if (hlBtn) {
+          editorEl.focus();
+          const col = hlBtn.dataset.fdHl;
+          document.execCommand('hiliteColor', false, col);
+          markDirty();
+        }
+      });
+      blockFmtSel.addEventListener('change', () => {
+        editorEl.focus();
+        document.execCommand('formatBlock', false, blockFmtSel.value);
+        markDirty();
+        renderOutline();
+      });
+      fontFamilySel.addEventListener('change', () => {
+        editorEl.focus();
+        document.execCommand('fontName', false, fontFamilySel.value);
+        markDirty();
+      });
+      fontSizeSel.addEventListener('change', () => {
+        editorEl.focus();
+        document.execCommand('fontSize', false, fontSizeSel.value);
+        markDirty();
+      });
+      foreColorInput.addEventListener('input', () => {
+        editorEl.focus();
+        document.execCommand('foreColor', false, foreColorInput.value);
+        markDirty();
+      });
+
+      // Outils tableaux (spécial tableau 2 colonnes Cycle | Fiche)
+      insCycleTableBtn.addEventListener('click', () => {
+        insertHtmlAtSelection(
+          '<table class="fd-cycle-table"><colgroup><col class="fd-col-topic"><col></colgroup>'
+          + '<thead><tr><th>Cycle / Sujet</th><th>Méthode, risques &amp; preuves</th></tr></thead>'
+          + '<tbody><tr><td>Nouveau cycle</td><td>Détails, étapes, captures d\'écran (Ctrl+V)…</td></tr></tbody></table><p><br></p>'
+        );
+      });
+      function currentTableCell() {
+        const sel = window.getSelection();
+        if (!sel || !sel.anchorNode) return null;
+        const el = sel.anchorNode.nodeType === 1 ? sel.anchorNode : sel.anchorNode.parentElement;
+        return el ? el.closest('td, th') : null;
+      }
+      tblAddRowBtn.addEventListener('click', () => {
+        const cell = currentTableCell();
+        const tbl = cell ? cell.closest('table') : editorEl.querySelector('table:last-of-type');
+        if (!tbl) { showToast('Place le curseur dans un tableau ou clique sur « + Tableau 2 col ».'); return; }
+        const refRow = (cell && cell.closest('tr')) || tbl.rows[tbl.rows.length - 1];
+        const cols = refRow ? refRow.cells.length : 2;
+        const tbody = tbl.tBodies[0] || tbl;
+        const tr = document.createElement('tr');
+        for (let i = 0; i < cols; i++) {
+          const td = document.createElement('td');
+          td.innerHTML = '<br>';
+          tr.appendChild(td);
+        }
+        if (cell && cell.closest('tbody') && refRow) refRow.after(tr);
+        else tbody.appendChild(tr);
+        markDirty(); renderOutline();
+      });
+      tblAddColBtn.addEventListener('click', () => {
+        const cell = currentTableCell();
+        const tbl = cell ? cell.closest('table') : null;
+        if (!tbl) { showToast('Place le curseur dans un tableau pour ajouter une colonne.'); return; }
+        Array.from(tbl.rows).forEach((r, idx) => {
+          const c = document.createElement(idx === 0 && r.cells[0]?.tagName === 'TH' ? 'th' : 'td');
+          c.innerHTML = idx === 0 && c.tagName === 'TH' ? 'Colonne' : '<br>';
+          r.appendChild(c);
+        });
+        markDirty();
+      });
+      tblDelRowBtn.addEventListener('click', () => {
+        const cell = currentTableCell();
+        const tr = cell ? cell.closest('tr') : null;
+        if (!tr || !tr.closest('tbody')) { showToast('Place le curseur sur une ligne de données du tableau à supprimer.'); return; }
+        const tbl = tr.closest('table');
+        tr.remove();
+        if (tbl.tBodies[0] && tbl.tBodies[0].rows.length === 0) tbl.remove();
+        markDirty(); renderOutline();
+      });
+
+      // Insertion / collage d'images compressées (WebP via processImageFile)
+      async function insertCompressedImages(fileList) {
+        for (const f of Array.from(fileList || [])) {
+          if (!/^image\//.test(f.type || '')) continue;
+          try {
+            const p = await processImageFile(f);
+            const dataUrl = await new Promise((res, rej) => {
+              const fr = new FileReader();
+              fr.onload = () => res(fr.result);
+              fr.onerror = () => rej(fr.error);
+              fr.readAsDataURL(p.blob);
+            });
+            insertHtmlAtSelection(`<img src="${dataUrl}" alt="${escapeHTML(f.name || 'capture')}">`);
+          } catch (err) {
+            showToast('Image ignorée : ' + (err && err.message ? err.message : err));
+          }
+        }
+      }
+      insImgBtn.addEventListener('click', () => imgInput.click());
+      imgInput.addEventListener('change', () => {
+        if (imgInput.files && imgInput.files.length) insertCompressedImages(imgInput.files);
+        imgInput.value = '';
+      });
+      editorEl.addEventListener('paste', (e) => {
+        const files = Array.from(e.clipboardData?.files || []).filter(f => /^image\//.test(f.type));
+        if (files.length) {
+          e.preventDefault();
+          insertCompressedImages(files);
+        }
+      });
+
+      // Insertion de signets + Insertion & édition des blocs Schéma
+      insBookmarkBtn.addEventListener('click', addBookmarkAtSelection);
+      insDiagramBtn.addEventListener('click', () => {
+        FoxdayDiagram.open(null, (savedDg) => {
+          const id = 'dg_' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+          diagrams[id] = savedDg;
+          insertNodeInEditor(makeDiagramBlockEl(id));
+        });
+      });
+      editorEl.addEventListener('dblclick', (e) => {
+        const bm = e.target.closest('.fd-bookmark');
+        if (!bm) return;
+        e.preventDefault(); e.stopPropagation();
+        const cur = bm.dataset.bmLabel || bm.querySelector('.fd-bm-text')?.textContent || '';
+        const next = prompt('Renommer ce signet :', cur);
+        if (next && next.trim()) {
+          bm.dataset.bmLabel = next.trim();
+          const t = bm.querySelector('.fd-bm-text');
+          if (t) t.textContent = next.trim();
+          markDirty(); renderOutline();
+        }
+      });
+      editorEl.addEventListener('click', (e) => {
+        const bmDel = e.target.closest('.fd-bm-del');
+        if (bmDel) {
+          e.preventDefault(); e.stopPropagation();
+          const bm = bmDel.closest('.fd-bookmark');
+          if (bm) { bm.remove(); markDirty(); renderOutline(); }
+          return;
+        }
+        const blk = e.target.closest('.fd-diagram-block');
+        if (!blk) return;
+        const id = blk.dataset.diagramId;
+        if (e.target.closest('[data-fd-dg-del]')) {
+          if (confirm('Supprimer ce schéma du document ?')) {
+            delete diagrams[id];
+            blk.remove();
+            markDirty(); renderOutline();
+          }
+          return;
+        }
+        if (e.target.closest('[data-fd-dg-svg]')) {
+          const dg = diagrams[id];
+          if (dg) {
+            const slug = (dg.title || 'schema').replace(/[^\p{L}\p{N}_-]+/gu, '-');
+            downloadFile(slug + '.svg', FoxdayDiagram.toSVG(dg), 'image/svg+xml;charset=utf-8');
+          }
+          return;
+        }
+        if (e.target.closest('[data-fd-dg-edit]') || e.target.closest('.fd-diagram-preview')) {
+          FoxdayDiagram.open(diagrams[id], (savedDg) => {
+            diagrams[id] = savedDg;
+            refreshDiagramBlock(blk);
+            markDirty(); renderOutline();
+          });
+        }
+      });
+
+      editorEl.addEventListener('input', () => { markDirty(); renderOutline(); });
+      titleInput.addEventListener('input', markDirty);
+      saveBtn.addEventListener('click', () => save(false));
+      shareHtmlBtn.addEventListener('click', exportStandaloneHtml);
+      outlineToggleBtn.addEventListener('click', () => workspaceEl.classList.toggle('outline-hidden'));
+
+      searchInput.addEventListener('input', () => runFind(searchInput.value));
+      searchInput.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') { e.preventDefault(); jumpFind(findIdx + (e.shiftKey ? -1 : 1)); }
+        else if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); clearFind(); editorEl.focus(); }
+      });
+      searchNextBtn.addEventListener('click', () => jumpFind(findIdx + 1));
+      searchPrevBtn.addEventListener('click', () => jumpFind(findIdx - 1));
+      searchClearBtn.addEventListener('click', () => { clearFind(); editorEl.focus(); });
+
+      async function close() {
+        clearFind();
+        if (dirty) await save(true);
+        currentMeta = null;
+        if (modalEl.open) modalEl.close();
+      }
+      closeBtn.addEventListener('click', close);
+
+      function handleKey(e) {
+        if ((e.altKey && !e.ctrlKey && !e.metaKey && e.code === 'KeyF') || ((e.ctrlKey || e.metaKey) && !e.altKey && e.code === 'KeyF')) {
+          e.preventDefault(); e.stopPropagation();
+          focusSearch();
+          return true;
+        }
+        if (e.altKey && !e.ctrlKey && !e.metaKey && e.code === 'KeyB') {
+          e.preventDefault(); e.stopPropagation();
+          addBookmarkAtSelection();
+          return true;
+        }
+        if ((e.ctrlKey || e.metaKey) && !e.altKey && e.code === 'KeyS') {
+          e.preventDefault(); e.stopPropagation();
+          save(false);
+          return true;
+        }
+        if (e.key === 'Escape') {
+          e.preventDefault(); e.stopPropagation();
+          if (searchInput.value) { clearFind(); editorEl.focus(); }
+          else close();
+          return true;
+        }
+        return false;
+      }
+
+      async function createNew() {
+        const raw = prompt('Nom du nouveau document .foxdoc (ex. Bible-Audit) :', 'Nouveau-Document');
+        if (!raw) return;
+        if (!(await VaultStore.check())) { showToast('Stockage des fichiers indisponible dans ce navigateur.'); return; }
+        const baseName = raw.trim().replace(/\.foxdoc$/i, '') || 'Nouveau-Document';
+        const fileName = baseName + '.foxdoc';
+        const folder = activeFolderFilter && activeFolderFilter !== '__all__' && activeFolderFilter !== 'temp' ? activeFolderFilter : '';
+        const stamp = new Date().toLocaleString('fr-FR', { dateStyle: 'short', timeStyle: 'short' });
+        const initDoc = {
+          format: FORMAT,
+          version: 1,
+          title: baseName,
+          html: `<h1>${escapeHTML(baseName)}</h1><p>Utilise la barre ci-dessus pour surligner, insérer un <strong>Tableau 2 colonnes</strong>, coller des captures d'écran (<code>Ctrl+V</code>) ou ajouter un <strong>Schéma</strong>.</p>`,
+          diagrams: {},
+          updatedAt: new Date().toISOString()
+        };
+        const blob = new Blob([JSON.stringify(initDoc)], { type: 'application/json' });
+        const id = 'vf_' + Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+        await VaultStore.put(id, { blob, name: fileName, mime: 'application/json', size: blob.size });
+        const meta = { id, name: fileName, mime: 'application/json', size: blob.size, folder, createdAt: stamp, updatedAt: stamp };
+        vaultFiles.unshift(meta);
+        persistVaultMeta();
+        saveNotes();
+        open(meta);
+      }
+
+      async function open(fileMeta) {
+        const rec = await VaultStore.get(fileMeta.id).catch(() => null);
+        if (!rec || !rec.blob) { showToast('Document .foxdoc introuvable dans ce navigateur.'); return; }
+        let doc;
+        try { doc = JSON.parse(await rec.blob.text()); }
+        catch (_) { showToast('Fichier .foxdoc illisible.'); return; }
+        currentMeta = fileMeta;
+        dirty = false;
+        titleInput.value = (doc.title || fileMeta.name.replace(/\.foxdoc$/i, ''));
+        saveStateEl.textContent = 'Enregistré';
+        clearFind();
+        hydrateEditor(doc.html || '', doc.diagrams || {});
+        if (!modalEl.open) modalEl.showModal();
+        editorEl.focus();
+      }
+
+      document.getElementById('add-foxdoc-btn').addEventListener('click', createNew);
+
+      return { open, createNew, save, close, handleKey };
+    })();
 
     // ---------------------------------------------------------- Connexion & Synchronisation multi-appareils
     const FoxdaySync = (function () {
